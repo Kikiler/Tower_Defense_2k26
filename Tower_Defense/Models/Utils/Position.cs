@@ -4,6 +4,9 @@ using Avalonia;
 
 namespace Tower_Defense.Models.Utils;
 
+/*
+ * point of a grid
+ */
 public class Position
 {
     public int X { get; set; }
@@ -20,6 +23,11 @@ public class Position
     public double Distance(Position otherPos)
     {
         return Math.Sqrt(Math.Pow(X - otherPos.X, 2) + Math.Pow(Y - otherPos.Y, 2));
+    }
+
+    public Position Copy()
+    {
+        return new Position(X, Y);
     }
 
     public override bool Equals(object? obj)
