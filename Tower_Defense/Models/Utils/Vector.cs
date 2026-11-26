@@ -2,25 +2,19 @@ using System;
 
 namespace Tower_Defense.Models.Utils;
 
-public class Vector
+public class Vector(int x, int y)
 {
-    public double X
+    public int X
     {
         get;
         set;
-    }
+    } = x;
 
-    public double Y
+    public int Y
     {
         get;
         set;
-    }
-    public Vector(double x, double y)
-    {
-        X = x;
-        Y = y;
-    }
-
+    } = y;
     public double Norm()
     {
         return Math.Sqrt(Math.Pow(X, 2) + Math.Pow(Y, 2));
@@ -31,3 +25,5 @@ public class Vector
         return new Vector(X, Y);
     }
 }
+
+    
