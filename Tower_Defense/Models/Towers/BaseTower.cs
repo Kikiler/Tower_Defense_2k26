@@ -1,38 +1,34 @@
 using System.Collections.Generic;
+using Tower_Defense.Models.Balls;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
 
-public class BaseTower : Tower
+public class BaseTower(Position pos, int attackDamage) : Tower(pos)
 {
     private Entity? _target;
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    public int RawAttackDamage { get; }
-
-    public BaseTower(Position pos, int value, int attackDamage) : base(pos, value)
-    {
-        _target = null;
-        RawAttackDamage = attackDamage;
-    }
-
-    public override void Attack()
-    {
-        if (_target is not null && _target is IDamageable t)
-        {
-            t.TakeDamage(RawAttackDamage);
-        }
-    }
+    public int RawAttackDamage { get; } = attackDamage;
+    
+    private readonly int _goldValue = 100;
 
     public override void TakeDamage(int damage)
     {
         HpBar -= damage;
     }
 
-    public override void TargetAmong(List<Entity> entities)
+    public override int GoldValue() => _goldValue;
+
+    public override Ball Shoot()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public void TargetAmong(List<Entity> entities)
     {
         if (_target is not null && IsInRange(_target))
         {
