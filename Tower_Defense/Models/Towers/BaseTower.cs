@@ -6,31 +6,30 @@ using Tower_Defense.Models.Utils;
 namespace Tower_Defense.Models.Towers;
 
 
-public class BaseTower(Position pos, int attackDamage) : Tower(pos)
+public class BaseTower(Position pos) : Tower(pos)
 {
-    private Entity? _target;
+    protected Entity? Target;
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    public int RawAttackDamage { get; } = attackDamage;
-    
-    private readonly int _goldValue = 100;
 
     public override void TakeDamage(int damage)
     {
         HpBar -= damage;
     }
-
-    public override int GoldValue() => _goldValue;
-
-    public override Ball Shoot()
+    
+    public override Ball? Shoot()
     {
-        throw new System.NotImplementedException();
+        if (Target is not null)
+            return new BaseProjectile(Position, Vector.Towards(Position, Target.GetPosition()));
+        return null;
     }
+
+    public override int GoldValue() => 100;
 
     public void TargetAmong(List<Entity> entities)
     {
-        if (_target is not null && IsInRange(_target))
+        if (Target is not null && IsInRange(Target))
         {
             return;
         }
@@ -45,6 +44,6 @@ public class BaseTower(Position pos, int attackDamage) : Tower(pos)
             }
         }
 
-        _target = currentPotentialTarget;
+        Target = currentPotentialTarget;
     }
 }
