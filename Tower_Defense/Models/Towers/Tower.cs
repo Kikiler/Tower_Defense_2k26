@@ -4,7 +4,7 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
-public abstract class Tower(Position pos) : Entity(pos), IDamageable, IGiveMoneyOnDeath
+public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable
 {
 
     public abstract int Range { get;}
@@ -13,11 +13,11 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IGiveMoney
     
 
     public abstract void TakeDamage(int damage);
-    
+
+    public abstract Ball? Shoot();
+
     public abstract int GoldValue();
 
-    public abstract Ball Shoot();
-    
     public override bool IsAlive() => 0 < HpBar;
     
     protected bool IsInRange(Entity otherEntity) => otherEntity.GetPosition().Distance(Position) < Range;
