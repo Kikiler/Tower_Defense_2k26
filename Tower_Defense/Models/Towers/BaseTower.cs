@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Tower_Defense.Models.Balls;
 using Tower_Defense.Models.Entities;
+using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
@@ -8,7 +9,7 @@ namespace Tower_Defense.Models.Towers;
 
 public class BaseTower(Position pos) : Tower(pos)
 {
-    protected Entity? Target;
+    protected Mob? Target;
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
@@ -25,9 +26,14 @@ public class BaseTower(Position pos) : Tower(pos)
         return null;
     }
 
+    public override void Attack()
+    {
+        Target?.TakeDamage(25);
+    }
+
     public override int GoldValue() => 100;
 
-    public void TargetAmong(List<Entity> entities)
+    public override void TargetAmong(List<Entity> entities)
     {
         if (Target is not null && IsInRange(Target))
         {
@@ -38,12 +44,11 @@ public class BaseTower(Position pos) : Tower(pos)
         foreach (var potentialTarget in entities)
         {
             if (IsInRange(potentialTarget) && potentialTarget.GetPosition().Distance(Position)
-                < currentPotentialTarget.GetPosition().Distance(Position))
+                < currentPotentialTarget.GetPosition().Distance(Position) && potentialTarget is Mob mob)
             {
-                currentPotentialTarget = potentialTarget;
+                Target = mob;
+                currentPotentialTarget = mob;
             }
         }
-
-        Target = currentPotentialTarget;
     }
 }
