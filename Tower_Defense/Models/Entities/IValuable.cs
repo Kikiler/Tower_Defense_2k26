@@ -1,6 +1,6 @@
 namespace Tower_Defense.Models.Entities;
 
-public interface IGiveMoneyOnDeath
+public interface IValuable
 {
     public int GoldValue();
 }
