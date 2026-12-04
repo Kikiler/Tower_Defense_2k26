@@ -10,8 +10,9 @@ public class BaseMob(Position position) : Mob(position), IMovable
     public override int HpBar
     {
         get;
-        protected set;
-        
+        protected set => field = 0 <= value ? value : 0;
+
+
     } = 100;
 
     protected Tower?  Target;
