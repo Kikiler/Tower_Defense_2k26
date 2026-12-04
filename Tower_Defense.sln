@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tower_Defense", "Tower_Defense\Tower_Defense.csproj", "{954E978E-86E3-4A62-AAD5-08AD60E01C53}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModelTests", "ModelTests\ModelTests.csproj", "{F9D6C2AD-B3F2-49F3-A2E0-5DB3AAAA409B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,9 @@ Global
 		{954E978E-86E3-4A62-AAD5-08AD60E01C53}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{954E978E-86E3-4A62-AAD5-08AD60E01C53}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{954E978E-86E3-4A62-AAD5-08AD60E01C53}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9D6C2AD-B3F2-49F3-A2E0-5DB3AAAA409B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9D6C2AD-B3F2-49F3-A2E0-5DB3AAAA409B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9D6C2AD-B3F2-49F3-A2E0-5DB3AAAA409B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9D6C2AD-B3F2-49F3-A2E0-5DB3AAAA409B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
