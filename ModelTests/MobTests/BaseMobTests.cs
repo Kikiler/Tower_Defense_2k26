@@ -5,7 +5,7 @@ using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 [TestFixture]
-internal class Test
+internal class BaseMobTest
 {
     [Test]
     public void canDie()
