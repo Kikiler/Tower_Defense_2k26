@@ -3,23 +3,24 @@ using Utils;
 
 public abstract class Entity
 {
-    public int Goldvalue { get; }
-
     protected Position Position;
+
+    protected bool Alive;
     
 
-    protected Entity(Position position, int goldvalue)
+    protected Entity(Position position)
     {
         Position = new Position(position.X, position.Y);
-        Goldvalue = goldvalue;
     }
 
     public Position GetPosition()
     {
         return new Position(Position.X, Position.Y);
     }
-    
-    
+
+    public abstract bool IsAlive();
+
+
 
 
 

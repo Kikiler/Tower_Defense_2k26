@@ -1,40 +1,41 @@
 using System.Collections.Generic;
+using Tower_Defense.Models.Balls;
 using Tower_Defense.Models.Entities;
+using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
 
-public class BaseTower : Tower
+public class BaseTower(Position pos) : Tower(pos)
 {
-    private Entity? _target;
+    protected Mob? Target;
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    public int RawAttackDamage { get; }
-
-    public BaseTower(Position pos, int value, int attackDamage) : base(pos, value)
-    {
-        _target = null;
-        RawAttackDamage = attackDamage;
-    }
-
-    public override void Attack()
-    {
-        if (_target is not null && _target is IDamageable t)
-        {
-            t.TakeDamage(RawAttackDamage);
-        }
-    }
 
     public override void TakeDamage(int damage)
     {
         HpBar -= damage;
     }
+    
+    public override Ball? Shoot()
+    {
+        if (Target is not null)
+            return new BaseProjectile(Position, Vector.Towards(Position, Target.GetPosition()));
+        return null;
+    }
+
+    public override void Attack()
+    {
+        Target?.TakeDamage(25);
+    }
+
+    public override int GoldValue() => 100;
 
     public override void TargetAmong(List<Entity> entities)
     {
-        if (_target is not null && IsInRange(_target))
+        if (Target is not null && IsInRange(Target))
         {
             return;
         }
@@ -43,12 +44,11 @@ public class BaseTower : Tower
         foreach (var potentialTarget in entities)
         {
             if (IsInRange(potentialTarget) && potentialTarget.GetPosition().Distance(Position)
-                < currentPotentialTarget.GetPosition().Distance(Position))
+                < currentPotentialTarget.GetPosition().Distance(Position) && potentialTarget is Mob mob)
             {
-                currentPotentialTarget = potentialTarget;
+                Target = mob;
+                currentPotentialTarget = mob;
             }
         }
-
-        _target = currentPotentialTarget;
     }
 }

@@ -4,18 +4,13 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Mobs;
 
-public abstract class Mob : Entity, IMovable, IDamageable, IAttacking
+public abstract class Mob(Position position) : Entity(position), IDamageable, IAttacking, IValuable
 {
-    public abstract int HpBar { get; set; }
-    public Mob(Position position, int value) : base(position, value)
-    {
-        
-    }
-
-    public abstract void Move();
+    public abstract int HpBar { get; protected set; }
 
     public abstract void TakeDamage(int damage);
 
+    public abstract int GoldValue();
 
     public abstract void Attack();
 
