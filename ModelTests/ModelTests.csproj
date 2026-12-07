@@ -24,8 +24,4 @@
       <ProjectReference Include="..\Tower_Defense\Tower_Defense.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="UtilsTests\" />
-    </ItemGroup>
-
 </Project>
