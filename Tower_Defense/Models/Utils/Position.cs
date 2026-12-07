@@ -9,8 +9,27 @@ namespace Tower_Defense.Models.Utils;
  */
 public class Position
 {
-    public int X { get; set; }
-    public int Y { get; set; }
+    public int X
+    {
+        get;
+        set
+        {
+            if (field < 0)
+                throw new Exception($"negative values not accepted for positions");
+            field = value;
+        }
+    }
+
+    public int Y
+    {
+        get;
+        set
+        {
+            if (field < 0)
+                throw new Exception($"negative values not accepted for positions");
+            field = value;
+        }
+    }
 
     public Position(int x, int y)
     {
