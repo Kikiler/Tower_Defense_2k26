@@ -14,7 +14,7 @@ public class Position
         get;
         set
         {
-            if (field < 0)
+            if (value < 0)
                 throw new Exception($"negative values not accepted for positions");
             field = value;
         }
@@ -25,7 +25,7 @@ public class Position
         get;
         set
         {
-            if (field < 0)
+            if (value < 0)
                 throw new Exception($"negative values not accepted for positions");
             field = value;
         }
