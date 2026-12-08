@@ -9,7 +9,11 @@
         <Button Content="Start Game"
                 HorizontalAlignment="Center" />
 
-        <TextBlock Text="Scores précédents"
+        <TextBlock Text="Best score"
+                   FontSize="18"
+                   HorizontalAlignment="Center" />
+                   
+        <TextBlock Text="Last score"
                    FontSize="18"
                    HorizontalAlignment="Center" />
 
