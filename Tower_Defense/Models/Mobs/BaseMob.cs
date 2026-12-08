@@ -62,7 +62,7 @@ public class BaseMob(Position position) : Mob(position), IMovable
                 }
                 else
                 {
-                    Target = Position.Distance(t.GetPosition()) < Position.Distance(Target.GetPosition()) 
+                    Target = Position.Distance(t.Position) < Position.Distance(Target.Position) 
                         ? t : Target;
                 }
             }
