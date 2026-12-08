@@ -3,7 +3,11 @@ using Utils;
 
 public abstract class Entity
 {
-    protected Position Position;
+    public Position Position
+    {
+        get;
+        protected set;
+    }
 
     protected bool Alive;
     
@@ -11,11 +15,6 @@ public abstract class Entity
     protected Entity(Position position)
     {
         Position = new Position(position.X, position.Y);
-    }
-
-    public Position GetPosition()
-    {
-        return new Position(Position.X, Position.Y);
     }
 
     public abstract bool IsAlive();

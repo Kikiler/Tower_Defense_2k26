@@ -11,9 +11,7 @@ internal class PositionTest
     {
         var p1 = new Position(0, 0);
         var p2 = p1.Copy();
-        Assert.Throws<Exception>(() => p1.X = -3);
-        Assert.Throws<Exception>(() => p1.Y = -3);
-        Assert.That(p1 != p2);
+        Assert.That(p1, Is.EqualTo(p2));
         Assert.That(p1.Distance(p2), Is.Zero);
     }
 }

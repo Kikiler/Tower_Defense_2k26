@@ -22,7 +22,7 @@ public class BaseTower(Position pos) : Tower(pos)
     public override Ball? Shoot()
     {
         if (Target is not null)
-            return new BaseProjectile(Position, Vector.Towards(Position, Target.GetPosition()));
+            return new BaseProjectile(Position, Vector.Towards(Position, Target.Position));
         return null;
     }
 
@@ -43,8 +43,8 @@ public class BaseTower(Position pos) : Tower(pos)
         Entity? currentPotentialTarget = entities[0];
         foreach (var potentialTarget in entities)
         {
-            if (IsInRange(potentialTarget) && potentialTarget.GetPosition().Distance(Position)
-                < currentPotentialTarget.GetPosition().Distance(Position) && potentialTarget is Mob mob)
+            if (IsInRange(potentialTarget) && potentialTarget.Position.Distance(Position)
+                < currentPotentialTarget.Position.Distance(Position) && potentialTarget is Mob mob)
             {
                 Target = mob;
                 currentPotentialTarget = mob;

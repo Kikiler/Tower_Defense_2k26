@@ -26,7 +26,7 @@ public class BaseProjectile(Position pos, Vector v) : Ball(pos, v)
     {
         foreach (var entity in entities)
         {
-            if (entity.GetPosition().Equals(Position))
+            if (entity.Position.Equals(Position))
             {
                 if (entity is IDamageable e)
                 {

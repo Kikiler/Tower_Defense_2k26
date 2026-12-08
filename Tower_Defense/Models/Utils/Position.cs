@@ -1,34 +1,19 @@
 using System;
-using System.ComponentModel.Design;
-using Avalonia;
-
 namespace Tower_Defense.Models.Utils;
 
 /*
  * point of a grid
  */
-public class Position
+public record Position
 {
     public int X
     {
         get;
-        set
-        {
-            if (value < 0)
-                throw new Exception($"negative values not accepted for positions");
-            field = value;
-        }
     }
 
     public int Y
     {
         get;
-        set
-        {
-            if (value < 0)
-                throw new Exception($"negative values not accepted for positions");
-            field = value;
-        }
     }
 
     public Position(int x, int y)
@@ -47,12 +32,5 @@ public class Position
     public Position Copy()
     {
         return new Position(X, Y);
-    }
-
-    public override bool Equals(object? obj)
-    {
-        if (obj is Position pos)
-            return pos.X == X && pos.Y == Y;
-        return false;
     }
 }
