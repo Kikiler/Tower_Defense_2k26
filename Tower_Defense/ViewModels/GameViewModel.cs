@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Tower_Defense.ViewModels;
 
@@ -8,6 +9,13 @@ public partial class GameViewModel : ViewModelBase
 {
 
     [ObservableProperty] public partial int Gold { get; set; } = 100;
+    [ObservableProperty] public partial bool IsShopOpen { get; set; }
+
+[RelayCommand]
+private void ToggleShop()
+{
+    IsShopOpen = !IsShopOpen;
+}
     // G = herbe (Grass), P = chemin (Path)
     private readonly string[] _map =
     {

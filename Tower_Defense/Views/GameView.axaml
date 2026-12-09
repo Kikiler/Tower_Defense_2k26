@@ -4,36 +4,62 @@
              x:DataType="vm:GameViewModel"
              x:Class="Tower_Defense.Views.GameView">
 
-<DockPanel>
-    <TextBlock DockPanel.Dock="Top"
-               Text="{Binding Gold, StringFormat='Or : {0}'}"
-               FontSize="20"
-               Margin="10" />
+<Grid ColumnDefinitions="*,*,*">
+    <DockPanel Grid.ColumnSpan="3">
+        
+        <Viewbox>
+            <ItemsControl ItemsSource="{Binding Tiles}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                <!-- Comment ranger les tuiles : en grille -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding Columns}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <!-- À quoi ressemble UNE tuile -->
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TileViewModel">
+                        <Rectangle Width="16" Height="16"
+                                Fill="{Binding Color}"
+                                Stroke="Black" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Viewbox>
+        
+    </DockPanel>
+    
+    <Border Grid.Column="2"
+        IsVisible="{Binding IsShopOpen}"
+            Background="#CC000000"
+            Padding="20">
+
+        <StackPanel Spacing="10">
+            <TextBlock Text="Shop" FontSize="24" Foreground="White" />
+            <Button Content="Option 1" HorizontalAlignment="Stretch" />
+            <Button Content="Option 2" HorizontalAlignment="Stretch" />
+            <Button Content="Option 3" HorizontalAlignment="Stretch" />
+        </StackPanel>
+    </Border>
+
+    
+    <Button Content="Shop"
+                        Command="{Binding ToggleShopCommand}"
+                        Grid.Column="3"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="10" />
 
 
-    <Viewbox>
 
-        <ItemsControl ItemsSource="{Binding Tiles}"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+    <TextBlock  Grid.Column="0"
+                Text="{Binding Gold, StringFormat='Or : {0}'}"
+                FontSize="20"
+                Margin="10" />
+    
+</Grid>
 
-            <!-- Comment ranger les tuiles : en grille -->
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="{Binding Columns}" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-
-            <!-- À quoi ressemble UNE tuile -->
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:TileViewModel">
-                    <Rectangle Width="16" Height="16"
-                            Fill="{Binding Color}"
-                            Stroke="Black" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-
-        </ItemsControl>
-    </Viewbox>
-</DockPanel>
 </UserControl>
