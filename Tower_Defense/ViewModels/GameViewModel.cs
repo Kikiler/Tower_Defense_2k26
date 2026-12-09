@@ -8,12 +8,27 @@ namespace Tower_Defense.ViewModels;
 public partial class GameViewModel : ViewModelBase
 {
 
-    [ObservableProperty] public partial int Gold { get; set; } = 100;
-    [ObservableProperty] public partial bool IsShopOpen { get; set; }
+    [ObservableProperty] 
+    public partial int Gold { get; set; } = 100;
+    
+    [ObservableProperty] 
+    public partial bool IsShopOpen { get; set; }
 
-    [RelayCommand] private void ToggleShop()
+    [RelayCommand] 
+    private void ToggleShop()
     {
         IsShopOpen = !IsShopOpen;
+    }
+
+    [RelayCommand]
+    private void BuyTower(string towerType)
+    {
+        int price = GetTowerPrice(towerType);
+
+        if (Gold < price)
+            return; // pas assez d'or : on n'achète pas
+
+        Gold -= price;
     }
     // G = herbe (Grass), P = chemin (Path)
     private readonly string[] _map =
@@ -41,7 +56,7 @@ public partial class GameViewModel : ViewModelBase
 
     public List<TileViewModel> Tiles { get; } = new();
 
-    
+
     public GameViewModel()
     {
         foreach (string line in _map)
