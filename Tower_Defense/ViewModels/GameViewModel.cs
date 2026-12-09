@@ -10,7 +10,7 @@ public partial class GameViewModel : ViewModelBase
 
     [ObservableProperty] 
     public partial int Gold { get; set; } = 100;
-    
+
     [ObservableProperty] 
     public partial bool IsShopOpen { get; set; }
 
@@ -53,6 +53,11 @@ public partial class GameViewModel : ViewModelBase
         TowerTypes.Add("Option 2");
         TowerTypes.Add("Option 3");
     }
+    // TEMPORAIRE : le vrai prix viendra de la définition des tours.
+    private int GetTowerPrice(string towerType)
+{
+    return 50;
+}
 
     public List<TileViewModel> Tiles { get; } = new();
 
