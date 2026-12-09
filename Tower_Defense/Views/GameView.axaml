@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tower_Defense.ViewModels"
+             xmlns:entities="using:Tower_Defense.Models.Entities"
              x:DataType="vm:GameViewModel"
              x:Class="Tower_Defense.Views.GameView">
 
@@ -53,12 +54,24 @@
 
         <!-- À quoi ressemble UN type de tour : un bouton -->
                 <ItemsControl.ItemTemplate >
-                    <DataTemplate x:DataType="x:String" >
-                        <Button Content="{Binding}"
-                        Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).BuyTowerCommand}"
-                        CommandParameter="{Binding}" 
-                        HorizontalAlignment="Stretch" 
-                        Background="#CCFDFCF9"/>
+                    <DataTemplate x:DataType="entities:IBuyable" >
+                        <DockPanel>
+
+                            <!-- Le prix, collé à droite -->
+                            <TextBlock DockPanel.Dock="Right"
+                                    Text="{Binding Price, StringFormat='{}{0} or'}"
+                                    Foreground="White"
+                                    VerticalAlignment="Center"
+                                    Margin="10,0,0,0" />
+
+                            <!-- Le bouton prend toute la place qui reste -->
+                            <Button Content="{Binding Name}"
+                                    Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).BuyTowerCommand}"
+                                    CommandParameter="{Binding}"
+                                    HorizontalAlignment="Stretch"
+                                    Background="#CCFDFCF9" />
+
+                        </DockPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
