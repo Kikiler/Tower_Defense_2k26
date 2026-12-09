@@ -1,36 +1,32 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tower_Defense.ViewModels"
+             x:DataType="vm:GameViewModel"
              x:Class="Tower_Defense.Views.GameView">
 
-    
+    <Viewbox>
 
-    <UniformGrid Columns="5" Rows="3"
-            Width="320" Height="192"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
+        <ItemsControl ItemsSource="{Binding Tiles}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
 
-        <!-- Ligne 1 : herbe -->
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
+            <!-- Comment ranger les tuiles : en grille -->
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding Columns}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
 
-        <!-- Ligne 2 : chemin -->
-        <Rectangle Fill="SaddleBrown" Stroke="Black" />
-        <Rectangle Fill="SaddleBrown" Stroke="Black" />
-        <Rectangle Fill="SaddleBrown" Stroke="Black" />
-        <Rectangle Fill="SaddleBrown" Stroke="Black" />
-        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+            <!-- À quoi ressemble UNE tuile -->
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TileViewModel">
+                    <Rectangle Width="16" Height="16"
+                            Fill="{Binding Color}"
+                            Stroke="Black" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
 
-        <!-- Ligne 3 : herbe -->
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-        <Rectangle Fill="Green" Stroke="Black" />
-
-    </UniformGrid>
-
+        </ItemsControl>
+    </Viewbox>
 
 </UserControl>
