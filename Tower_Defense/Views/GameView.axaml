@@ -54,7 +54,11 @@
         <!-- À quoi ressemble UN type de tour : un bouton -->
                 <ItemsControl.ItemTemplate >
                     <DataTemplate x:DataType="x:String" >
-                        <Button Content="{Binding}" HorizontalAlignment="Stretch" Background="#CCFDFCF9"/>
+                        <Button Content="{Binding}"
+                        Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).BuyTowerCommand}"
+                        CommandParameter="{Binding}" 
+                        HorizontalAlignment="Stretch" 
+                        Background="#CCFDFCF9"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
