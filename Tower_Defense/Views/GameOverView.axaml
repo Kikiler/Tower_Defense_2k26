@@ -2,9 +2,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Tower_Defense.Views.GameOverView">
 
-    <TextBlock  Text="GameOver" 
-                HorizontalAlignment="Center" 
+    <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-    />
+                Spacing="20">
+
+        <!-- Résultat : sera relié au ViewModel plus tard -->
+        <TextBlock Text="Gagné !"
+                   FontSize="40"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center" />
+
+        <!-- Score : sera relié au ViewModel plus tard -->
+        <TextBlock Text="Score : 0"
+                   FontSize="24"
+                   HorizontalAlignment="Center" />
+
+    </StackPanel>
 
 </UserControl>

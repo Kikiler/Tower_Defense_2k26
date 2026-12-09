@@ -2,9 +2,35 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Tower_Defense.Views.GameView">
 
-    <TextBlock  Text="Game" 
-                HorizontalAlignment="Center" 
-                VerticalAlignment="Center"
-    />
+    
+
+    <UniformGrid Columns="5" Rows="3"
+            Width="320" Height="192"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+
+        <!-- Ligne 1 : herbe -->
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+
+        <!-- Ligne 2 : chemin -->
+        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+        <Rectangle Fill="SaddleBrown" Stroke="Black" />
+
+        <!-- Ligne 3 : herbe -->
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+        <Rectangle Fill="Green" Stroke="Black" />
+
+    </UniformGrid>
+
 
 </UserControl>
