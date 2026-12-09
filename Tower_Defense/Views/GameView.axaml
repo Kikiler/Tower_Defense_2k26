@@ -4,7 +4,8 @@
              x:DataType="vm:GameViewModel"
              x:Class="Tower_Defense.Views.GameView">
 
-<Grid ColumnDefinitions="*,*,*">
+<Grid ColumnDefinitions="*,*,*"
+      >
     <DockPanel Grid.ColumnSpan="3">
         
         <Viewbox>
@@ -32,20 +33,35 @@
         
     </DockPanel>
     
+
+    <!-- affichage du shop-->
+
     <Border Grid.Column="2"
-        IsVisible="{Binding IsShopOpen}"
+            IsVisible="{Binding IsShopOpen}"
             Background="#CC000000"
             Padding="20">
 
         <StackPanel Spacing="10">
             <TextBlock Text="Shop" FontSize="24" Foreground="White" />
-            <Button Content="Option 1" HorizontalAlignment="Stretch" />
-            <Button Content="Option 2" HorizontalAlignment="Stretch" />
-            <Button Content="Option 3" HorizontalAlignment="Stretch" />
+            <ItemsControl ItemsSource="{Binding TowerTypes}" >
+                
+                <ItemsControl.ItemsPanel >
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="10"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+        <!-- À quoi ressemble UN type de tour : un bouton -->
+                <ItemsControl.ItemTemplate >
+                    <DataTemplate x:DataType="x:String" >
+                        <Button Content="{Binding}" HorizontalAlignment="Stretch" Background="#CCFDFCF9"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
     </Border>
 
-    
+
     <Button Content="Shop"
                         Command="{Binding ToggleShopCommand}"
                         Grid.Column="3"

@@ -11,11 +11,10 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] public partial int Gold { get; set; } = 100;
     [ObservableProperty] public partial bool IsShopOpen { get; set; }
 
-[RelayCommand]
-private void ToggleShop()
-{
-    IsShopOpen = !IsShopOpen;
-}
+    [RelayCommand] private void ToggleShop()
+    {
+        IsShopOpen = !IsShopOpen;
+    }
     // G = herbe (Grass), P = chemin (Path)
     private readonly string[] _map =
     {
@@ -30,9 +29,19 @@ private void ToggleShop()
     };
 
     public int Columns => _map[0].Length;
+    public List<string> TowerTypes { get; } = new();
+    // TEMPORAIRE : la vraie liste viendra des classes de tours (BaseTower, ...).
+    // Quand elle sera prête, on changera seulement cette méthode.
+    private void LoadTowerTypes()
+    {
+        TowerTypes.Add("Option 1");
+        TowerTypes.Add("Option 2");
+        TowerTypes.Add("Option 3");
+    }
 
     public List<TileViewModel> Tiles { get; } = new();
 
+    
     public GameViewModel()
     {
         foreach (string line in _map)
@@ -45,5 +54,8 @@ private void ToggleShop()
                     Tiles.Add(new TileViewModel(Brushes.Green));
             }
         }
+        LoadTowerTypes();
     }
+    
+    
 }
