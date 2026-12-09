@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Tower_Defense.ViewModels;
 
-public class GameViewModel : ViewModelBase
+public partial class GameViewModel : ViewModelBase
 {
+
+    [ObservableProperty] public partial int Gold { get; set; } = 100;
     // G = herbe (Grass), P = chemin (Path)
     private readonly string[] _map =
     {

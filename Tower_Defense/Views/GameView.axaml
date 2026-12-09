@@ -4,6 +4,13 @@
              x:DataType="vm:GameViewModel"
              x:Class="Tower_Defense.Views.GameView">
 
+<DockPanel>
+    <TextBlock DockPanel.Dock="Top"
+               Text="{Binding Gold, StringFormat='Or : {0}'}"
+               FontSize="20"
+               Margin="10" />
+
+
     <Viewbox>
 
         <ItemsControl ItemsSource="{Binding Tiles}"
@@ -28,5 +35,5 @@
 
         </ItemsControl>
     </Viewbox>
-
+</DockPanel>
 </UserControl>
