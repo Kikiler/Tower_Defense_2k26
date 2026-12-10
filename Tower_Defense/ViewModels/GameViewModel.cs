@@ -61,7 +61,8 @@ public partial class GameViewModel : ViewModelBase
 
     private void LoadTowerTypes()
     {        
-        TowerTypes.Add(new BaseTower(new Position(0, 0)));
+        foreach (Tower tower in TowerFactory.AvailableTowers())
+            TowerTypes.Add(tower);
     }
 
     private IBuyable? _selectedTower;

@@ -13,7 +13,7 @@ public class BaseTower(Position pos) : Tower(pos)
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    public override int Price {get; }= 100; 
+    public override int Price {get; }= 30; 
     public override string Name {get; }= "Base"; 
 
 
