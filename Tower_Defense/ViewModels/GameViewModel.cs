@@ -10,6 +10,7 @@ namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
+    
 
     [ObservableProperty] 
     public partial int Gold { get; set; } = 100;
@@ -31,18 +32,50 @@ public partial class GameViewModel : ViewModelBase
     public List<IBuyable> TowerTypes { get; } = new();
 
     private void LoadTowerTypes()
-    {
-        // Exemplaire « vitrine » : sert seulement à lire le nom et le prix.
+    {        
         TowerTypes.Add(new BaseTower(new Position(0, 0)));
     }
 
-    [RelayCommand]
-    private void BuyTower(IBuyable item)
-    {
-        if (Gold < item.Price)
-            return; // pas assez d'or : on n'achète pas
+    private IBuyable? _selectedTower;
 
-        Gold -= item.Price;
+    [RelayCommand]
+    private void SelectTower(IBuyable item)
+    {
+        _selectedTower = item;   // selected item to place
+        IsShopOpen = false;      // close the shop to place item
+    }
+
+    [RelayCommand]
+    private void PlaceTower(TileViewModel tile)
+    {
+        if (_selectedTower is null) return;        
+        if (HasTowerAt(tile.X, tile.Y)) return;    
+        if (Gold < _selectedTower.Price) return;  
+
+        Gold -= _selectedTower.Price;                        
+        AddTowerToWorld(tile.X, tile.Y, _selectedTower.Name);    
+        _selectedTower = null;                                  
+        RefreshTowers();                                         
+    }
+
+    
+    private void RefreshTowers()
+    {
+        foreach (TileViewModel tile in Tiles)
+            tile.HasTower = HasTowerAt(tile.X, tile.Y);
+    }
+
+    // ---- TEMPORAIRE : faux World, en attendant world.Add / world.GetTower ----
+    private readonly List<Position> _fakeWorldTowers = new();
+
+    private void AddTowerToWorld(int x, int y, string towerName)
+    {
+        _fakeWorldTowers.Add(new Position(x, y));   // plus tard : world.Add(x, y, towerName);
+    }
+
+    private bool HasTowerAt(int x, int y)
+    {
+        return _fakeWorldTowers.Contains(new Position(x, y));   // plus tard : world.GetTower(...)
     }
 
 
@@ -64,23 +97,17 @@ public partial class GameViewModel : ViewModelBase
     };
 
     public int Columns => _map[0].Length;
-    
-    // TEMPORAIRE : le vrai prix viendra de la définition des tours.
-    
-
     public List<TileViewModel> Tiles { get; } = new();
-
-
     public GameViewModel()
     {
-        foreach (string line in _map)
+        for (int y = 0; y < _map.Length; y++)
         {
-            foreach (char letter in line)
+            for (int x = 0; x < _map[y].Length; x++)
             {
-                if (letter == 'P')
-                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown));
+                if (_map[y][x] == 'P')
+                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
                 else
-                    Tiles.Add(new TileViewModel(Brushes.Green));
+                    Tiles.Add(new TileViewModel(Brushes.Green, x, y));
             }
         }
         LoadTowerTypes();

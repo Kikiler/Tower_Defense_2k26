@@ -14,19 +14,28 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
 
-                <!-- Comment ranger les tuiles : en grille -->
+                <!-- orgenize tile (grid) -->
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="{Binding Columns}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
 
-                <!-- À quoi ressemble UNE tuile -->
+                <!-- 1 tile design -->
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TileViewModel">
-                        <Rectangle Width="16" Height="16"
-                                Fill="{Binding Color}"
-                                Stroke="Black" />
+                        <Button Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).PlaceTowerCommand}"
+                                CommandParameter="{Binding}"
+                                Padding="0"
+                                BorderThickness="0"
+                                CornerRadius="0">
+                            <Panel Width="16" Height="16">
+                                <Rectangle Fill="{Binding Color}" Stroke="Black" />
+                                <Polygon Points="8,2 14,14 2,14"
+                                        Fill="Red"
+                                        IsVisible="{Binding HasTower}" />
+                            </Panel>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -35,7 +44,7 @@
     </DockPanel>
     
 
-    <!-- affichage du shop-->
+    <!--shop-->
 
     <Border Grid.Column="2"
             IsVisible="{Binding IsShopOpen}"
@@ -52,21 +61,21 @@
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
 
-        <!-- À quoi ressemble UN type de tour : un bouton -->
+        <!-- buyable item design -->
                 <ItemsControl.ItemTemplate >
                     <DataTemplate x:DataType="entities:IBuyable" >
                         <DockPanel>
 
-                            <!-- Le prix, collé à droite -->
+                            <!-- price design -->
                             <TextBlock DockPanel.Dock="Right"
                                     Text="{Binding Price, StringFormat='{}{0} or'}"
                                     Foreground="White"
                                     VerticalAlignment="Center"
                                     Margin="10,0,0,0" />
 
-                            <!-- Le bouton prend toute la place qui reste -->
+                            <!-- button design -->
                             <Button Content="{Binding Name}"
-                                    Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).BuyTowerCommand}"
+                                    Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).SelectTowerCommand}"
                                     CommandParameter="{Binding}"
                                     HorizontalAlignment="Stretch"
                                     Background="#CCFDFCF9" />
