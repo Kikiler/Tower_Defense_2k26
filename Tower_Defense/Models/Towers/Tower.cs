@@ -29,5 +29,5 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable,
 
     public override bool IsAlive() => 0 < HpBar;
     
-    protected bool IsInRange(Entity otherEntity) => otherEntity.GetPosition().Distance(Position) < Range;
+    protected bool IsInRange(Entity otherEntity) => otherEntity.Position.Distance(Position) < Range;
 }
