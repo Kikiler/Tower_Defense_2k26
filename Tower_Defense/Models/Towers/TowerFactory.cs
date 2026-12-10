@@ -1,27 +1,13 @@
 using System;
 using System.Collections.Generic;
+using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
-public static class TowerFactory
+public abstract class TowerFactory : IBuyable
 {
-    // Crée la bonne tour à partir de son nom (utilisé par World.Add)
-    public static Tower Create(string towerName, Position position)
-    {
-        return towerName switch
-        {
-            "Base" => new BaseTower(position),
-            _ => throw new ArgumentException($"Tour inconnue : {towerName}")
-        };
-    }
-
-    // Toutes les tours disponibles (utilisé par le shop)
-    public static List<Tower> AvailableTowers()
-    {
-        return new List<Tower>
-        {
-            Create("Base", new Position(0, 0)),
-        };
-    }
+    public abstract string Name { get; }
+    public abstract int Price { get; }
+    public abstract Tower Create(Position pos);
 }
