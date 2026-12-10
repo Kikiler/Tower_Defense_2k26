@@ -5,12 +5,40 @@ using CommunityToolkit.Mvvm.Input;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
+using System;              // pour TimeSpan et EventArgs
+using Avalonia.Threading;  // pour DispatcherTimer
 
 namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
     
+    public GameViewModel()
+    {
+        for (int y = 0; y < _map.Length; y++)
+        {
+            for (int x = 0; x < _map[y].Length; x++)
+            {
+                if (_map[y][x] == 'P')
+                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
+                else
+                    Tiles.Add(new TileViewModel(Brushes.Green, x, y));
+            }
+        }
+        LoadTowerTypes();
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _timer.Tick += OnTick;
+        _timer.Start();
+    }
+    //timer
+    private readonly DispatcherTimer _timer;
+    // Appelée automatiquement toutes les 100 ms
+    private void OnTick(object? sender, EventArgs e)
+    {
+        UpdateWorld(100);   // le Model avance de 100 ms
+        RefreshTowers();    // l'affichage relit le Model
+    }
+
 
     [ObservableProperty] 
     public partial int Gold { get; set; } = 100;
@@ -55,7 +83,7 @@ public partial class GameViewModel : ViewModelBase
         Gold -= _selectedTower.Price;                        
         AddTowerToWorld(tile.X, tile.Y, _selectedTower.Name);    
         _selectedTower = null;                                  
-        RefreshTowers();                                         
+                                                 
     }
 
     
@@ -65,7 +93,9 @@ public partial class GameViewModel : ViewModelBase
             tile.HasTower = HasTowerAt(tile.X, tile.Y);
     }
 
-    // ---- TEMPORAIRE : faux World, en attendant world.Add / world.GetTower ----
+    /// <summary>
+    /// fake world (waiting faut the real world in folder World/)
+    /// </summary>
     private readonly List<Position> _fakeWorldTowers = new();
 
     private void AddTowerToWorld(int x, int y, string towerName)
@@ -76,6 +106,10 @@ public partial class GameViewModel : ViewModelBase
     private bool HasTowerAt(int x, int y)
     {
         return _fakeWorldTowers.Contains(new Position(x, y));   // plus tard : world.GetTower(...)
+    }
+    private void UpdateWorld(int elapsedMs)
+    {
+    // plus tard : world.Update(elapsedMs);
     }
 
 
@@ -98,20 +132,7 @@ public partial class GameViewModel : ViewModelBase
 
     public int Columns => _map[0].Length;
     public List<TileViewModel> Tiles { get; } = new();
-    public GameViewModel()
-    {
-        for (int y = 0; y < _map.Length; y++)
-        {
-            for (int x = 0; x < _map[y].Length; x++)
-            {
-                if (_map[y][x] == 'P')
-                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
-                else
-                    Tiles.Add(new TileViewModel(Brushes.Green, x, y));
-            }
-        }
-        LoadTowerTypes();
-    }
+    
     
     
 }
