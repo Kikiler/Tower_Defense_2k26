@@ -100,16 +100,16 @@ public partial class GameViewModel : ViewModelBase
 
     private void AddTowerToWorld(int x, int y, string towerName)
     {
-        _fakeWorldTowers.Add(new Position(x, y));   // plus tard : world.Add(x, y, towerName);
+        _fakeWorldTowers.Add(new Position(x, y));   // later : world.Add(x, y, towerName);
     }
 
     private bool HasTowerAt(int x, int y)
     {
-        return _fakeWorldTowers.Contains(new Position(x, y));   // plus tard : world.GetTower(...)
+        return _fakeWorldTowers.Contains(new Position(x, y));   // later : world.GetTower(...)
     }
     private void UpdateWorld(int elapsedMs)
     {
-    // plus tard : world.Update(elapsedMs);
+    // later : world.Update(elapsedMs);
     }
 
 
