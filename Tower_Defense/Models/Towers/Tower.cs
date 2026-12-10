@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Tower_Defense.Models.Balls;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
+using Tower_Defense.Models.Mobs;
 
 namespace Tower_Defense.Models.Towers;
 
@@ -9,9 +10,7 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable,
 {
 
     public abstract int Range { get;}
-    public abstract int HpBar { get; set; }
-    
-    
+    public abstract int HpBar { get; set; }        
 
     public abstract void TakeDamage(int damage);
 
@@ -21,9 +20,28 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable,
 
     public abstract void Attack();
 
-    public abstract void TargetAmong(List<Entity> entities);
-
     public override bool IsAlive() => 0 < HpBar;
     
     protected bool IsInRange(Entity otherEntity) => otherEntity.Position.Distance(Position) < Range;
+
+    protected Mob? Target;
+
+    public virtual void TargetAmong(List<Entity> entities)
+    {
+        if (Target is not null && Target.IsAlive() && IsInRange(Target))
+        {
+            return;
+        }
+
+        Mob? best = null;
+        foreach (var e in entities)
+        {
+            if (e is Mob mob && IsInRange(mob) &&
+                (best is null || mob.Position.Distance(Position) < best.Position.Distance(Position)))
+            {
+                best = mob;
+            }
+        }
+        Target = best;
+    }
 }
