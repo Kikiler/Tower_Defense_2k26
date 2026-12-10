@@ -22,6 +22,12 @@ public class World(int startGold)
 
     public int CurrentWave { get; set; } = 0;
 
+    public void Sell(Tower tower)
+    {
+        Budget += tower.GoldValue();
+        _ents.Remove(tower);
+    }
+
 
     public void Initialize()
     {
