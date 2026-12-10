@@ -13,6 +13,9 @@ public class BaseTower(Position pos) : Tower(pos)
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
+    public override int Price {get; }= 100; 
+    public override string Name {get; }= "Base"; 
+
 
     public override void TakeDamage(int damage)
     {
@@ -31,7 +34,9 @@ public class BaseTower(Position pos) : Tower(pos)
         Target?.TakeDamage(25);
     }
 
-    public override int GoldValue() => 100;
+    public override int GoldValue() => 20;
+
+    
 
     public override void TargetAmong(List<Entity> entities)
     {

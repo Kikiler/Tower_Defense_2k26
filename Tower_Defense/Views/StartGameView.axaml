@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tower_Defense.Views.StartGameView">
+
+    <DockPanel Margin="20">
+
+        <!-- Bouton collé en bas de la page -->
+        <Button DockPanel.Dock="Bottom"
+                Content="Start Game"
+                HorizontalAlignment="Center" />
+
+        <!-- Les réglages de la partie, au centre -->
+        <StackPanel Width="300"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+
+            <TextBlock Text="Nom de la partie" />
+            <TextBox PlaceholderText="Ma partie" />
+
+            <TextBlock Text="{Binding #WavesSlider.Value, StringFormat='Nombre de vagues : {0}'}" />
+            <Slider x:Name="WavesSlider"
+                    Minimum="2"
+                    Maximum="6"
+                    Value="3"
+                    TickFrequency="1"
+                    IsSnapToTickEnabled="True" />
+
+            <TextBlock Text="{Binding #DifficultySlider.Value, StringFormat='Difficulté : {0}'}" />
+            <Slider x:Name="DifficultySlider"
+                    Minimum="1"
+                    Maximum="3"
+                    Value="1"
+                    TickFrequency="1"
+                    IsSnapToTickEnabled="True" />
+
+        </StackPanel>
+
+    </DockPanel>
+
+</UserControl>
