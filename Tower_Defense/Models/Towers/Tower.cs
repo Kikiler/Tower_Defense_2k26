@@ -6,7 +6,7 @@ using Tower_Defense.Models.Mobs;
 
 namespace Tower_Defense.Models.Towers;
 
-public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable, IAttacking
+public abstract class Tower(Position pos, int price) : Entity(pos), IDamageable, IValuable, IAttacking
 {
     public int Level { get; private set; } = 1;
     public bool CanUpgrade => Level < 3;
@@ -29,8 +29,6 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable,
     public abstract void TakeDamage(int damage);
 
     public abstract Ball? Shoot();
-
-    public abstract int GoldValue();
 
     public abstract void Attack();
 
