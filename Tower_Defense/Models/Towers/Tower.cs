@@ -19,10 +19,6 @@ public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable,
 
     public abstract int GoldValue();
 
-    public abstract int Price {get;}
-    public abstract string Name {get;}
-
-
     public abstract void Attack();
 
     public abstract void TargetAmong(List<Entity> entities);
