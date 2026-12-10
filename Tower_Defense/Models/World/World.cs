@@ -1,19 +1,23 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.VisualBasic;
 using Tower_Defense.Models.Entities;
+using Tower_Defense.Models.Mobs;
+using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.World;
 
 public class World(int startGold)
 {
+     private List<Entity> _ents = [];
      public List<Entity> Entities
      {
-          get => [..field];
+          get => [.._ents];
 
-     } = [];
+     }
+     
+     private Nexus _nexus;
+     
      public Position[,] Grid
      {
           get;
@@ -45,22 +49,40 @@ public class World(int startGold)
                     Grid[i,j] = new Position(i, j);
                }
           }
-          
-     }
 
-     public void CreateNexus()
-     {
-          
-     }
+          _nexus = new Nexus(Grid[13, 39]);
 
-     public void CreateTowerAt(int x, int y)
+     }
+     
+     /// <summary>create a tower at [i, j], i and j representing typical iterating pattern for array like data structures </summary>
+     public void CreateBaseTowerAt(int i, int j)
      {
-          
+          _ents.Add(new BaseTower(Grid[i,j]));
      }
 
      public void CreateMobFactory()
      {
           
+     }
+     
+     /// <summary>
+     /// removes an entity who touched the nexus
+     /// this method CHANGES ENTITIES so be careful to NOT give a copy of the list of entities in the world
+     /// this method expects to get the real list containing all the entities of the world
+     /// </summary>
+     public void NexusKillOnTouch()
+     {
+          foreach (var ent in _ents.ToList())
+          {
+               if (ent is not Mob)
+               {
+                    continue;
+               }
+               if (_nexus.IsAround(ent.Position))
+               {
+                    _ents.Remove(ent);
+               }
+          }
      }
      
 }
