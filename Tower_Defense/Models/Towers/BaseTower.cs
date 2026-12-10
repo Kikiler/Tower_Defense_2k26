@@ -38,20 +38,20 @@ public class BaseTower(Position pos) : Tower(pos)
 
     public override void TargetAmong(List<Entity> entities)
     {
-        if (Target is not null && IsInRange(Target))
+        if (Target is not null && Target.IsAlive() && IsInRange(Target))
         {
             return;
         }
 
-        Entity? currentPotentialTarget = entities[0];
-        foreach (var potentialTarget in entities)
+        Mob? best = null;
+        foreach (var e in entities)
         {
-            if (IsInRange(potentialTarget) && potentialTarget.Position.Distance(Position)
-                < currentPotentialTarget.Position.Distance(Position) && potentialTarget is Mob mob)
+            if (e is Mob mob && IsInRange(mob) &&
+                (best is null || mob.Position.Distance(Position) < best.Position.Distance(Position)))
             {
-                Target = mob;
-                currentPotentialTarget = mob;
+                best = mob;
             }
         }
+        Target = best;
     }
 }
