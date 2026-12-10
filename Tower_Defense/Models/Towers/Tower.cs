@@ -5,7 +5,7 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
-public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable, IAttacking, IBuyable
+public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable, IAttacking
 {
 
     public abstract int Range { get;}
