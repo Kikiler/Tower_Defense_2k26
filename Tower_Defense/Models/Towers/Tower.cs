@@ -8,6 +8,20 @@ namespace Tower_Defense.Models.Towers;
 
 public abstract class Tower(Position pos) : Entity(pos), IDamageable, IValuable, IAttacking
 {
+    public int Level { get; private set; } = 1;
+    public bool CanUpgrade => Level < 3;
+    protected int Invested = price; 
+    public abstract int UpgradeCost { get; }
+    public void Upgrade()
+    {
+        Invested += UpgradeCost;
+        Level++;
+        OnUpgrade();                              // chaque tour décide ce qui s'améliore
+    }
+    protected abstract void OnUpgrade();
+
+    public int GoldValue() => Invested / 2;  
+    
 
     public abstract int Range { get;}
     public abstract int HpBar { get; set; }        
