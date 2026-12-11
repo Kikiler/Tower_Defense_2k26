@@ -4,6 +4,8 @@ using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
+using System;
+using Tower_Defense.Models.Projectiles;
 
 namespace Tower_Defense.Models.World;
 
@@ -13,6 +15,10 @@ public class World(int startGold, Map map)
     private readonly List<Entity> _ents = [];
     private readonly Dictionary<Mob, double> _progress = new();
     private const double MobSpeed = 2.0;
+    
+    private readonly Dictionary<Projectile, (double X, double Y)> _projectilePos = new();
+    
+    private const double HitRadius = 0.5;
 
     public Map Map { get; } = map;
     private readonly Nexus _nexus = new(map.Path[^1]);
@@ -69,6 +75,25 @@ public class World(int startGold, Map map)
         var to = Map.Path[i + 1];
         return (from.X + (to.X - from.X) * t,
                 from.Y + (to.Y - from.Y) * t);
+    }
+    /// <summary>
+    ///     adds a projectile to the world, at the position where it is created (the tower)
+    /// </summary>
+    private void AddProjectile(Projectile projectile)
+    {
+        _ents.Add(projectile);
+        _projectilePos[projectile] = (projectile.Position.X, projectile.Position.Y);
+    }
+
+    /// <summary>
+    ///     true if the projectile is close enough to the mob to hit it
+    /// </summary>
+    private bool Touches(Projectile projectile, Mob mob)
+    {
+        var (px, py) = _projectilePos[projectile];
+        var (mx, my) = MobPosition(mob);
+        var distance = Math.Sqrt((px - mx) * (px - mx) + (py - my) * (py - my));
+        return distance < HitRadius;
     }
 
     public void CreateSpawnPoint()
