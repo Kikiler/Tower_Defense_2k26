@@ -1,0 +1,21 @@
+{
+  "delayBetweenWavesMs": 5000,
+  "waves": [
+    {
+      "groups": [
+        { "mobType": "base", "count": 5, "intervalMs": 1500 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 8, "intervalMs": 1200 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 8, "intervalMs": 1000 },
+        { "mobType": "base", "count": 6, "intervalMs": 500 }
+      ]
+    }
+  ]
+}

@@ -42,18 +42,19 @@ public partial class GameViewModel : ViewModelBase
             }
         }
         
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
+        WaveNumber = _world.CurrentWave;
         _timer.Start();
-        _world.AddMob(new BaseMob(_world.Map.Path[0]));
+        _world.StartWaves(WaveLoader.Load(WaveLoader.DefaultPath));
     }
     //timer
     private readonly DispatcherTimer _timer;
     // Appelée automatiquement toutes les 100 ms
     private void OnTick(object? sender, EventArgs e)
     {
-        UpdateWorld(100);
-        Gold = _world.Budget;   // le Model avance de 100 ms
+        UpdateWorld(16);
+        Gold = _world.Budget;   
         RefreshTowers();  
         RefreshMobs(); 
         RefreshProjectiles();
@@ -62,6 +63,9 @@ public partial class GameViewModel : ViewModelBase
 
     [ObservableProperty] 
     public partial int Gold { get; set; } = 100;
+
+    [ObservableProperty] 
+    public partial int WaveNumber { get; set; }
 
     [ObservableProperty] 
     public partial bool IsShopOpen { get; set; }

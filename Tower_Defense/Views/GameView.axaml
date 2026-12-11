@@ -140,10 +140,14 @@
 
 
 
-    <TextBlock  Grid.Column="0"
-                Text="{Binding Gold, StringFormat='Or : {0}'}"
-                FontSize="20"
-                Margin="10" />
+    <StackPanel Grid.Column="0"
+                    Margin="10"
+                    Spacing="4"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top">
+        <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="20" />
+        <TextBlock Text="{Binding WaveNumber, StringFormat='Vague : {0}'}" FontSize="20" />
+    </StackPanel>
     
 </Grid>
 

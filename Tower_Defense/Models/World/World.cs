@@ -6,12 +6,12 @@ using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 using System;
 using Tower_Defense.Models.Projectiles;
+using System.IO;
 
 namespace Tower_Defense.Models.World;
 
 public class World(int startGold, Map map)
 {
-    private readonly int timeInSecBeforeNextWave = 30;
     private readonly List<Entity> _ents = [];
     private readonly Dictionary<Mob, double> _progress = new();
     private const double MobSpeed = 2.0;
@@ -25,6 +25,22 @@ public class World(int startGold, Map map)
     private const int FireDelayMs = 1000;
     // time left before each tower can shoot again, in ms (0 = ready)
     private readonly Dictionary<Tower, int> _reload = new();
+
+    // mob types that can be used in waves.json -> the factory that creates them on the spawn
+    private readonly Dictionary<string, AbstractMobFactory> _mobFactories = new()
+    {
+        ["base"] = new BaseMobFactory(map.Path[0]),
+    };
+
+    // the waves to play (null = no waves : nothing spawns)
+    private WaveConfig? _waves;
+    // the next mob to spawn : wave n°_waveIndex, group n°_groupIndex, already _spawnedInGroup mobs of that group
+    private int _waveIndex;
+    private int _groupIndex;
+    private int _spawnedInGroup;
+    // time left before the next mob spawns, in ms
+    private int _spawnCountdownMs;
+
 
     public Map Map { get; } = map;
     private readonly Nexus _nexus = new(map.Path[^1]);
@@ -109,8 +125,64 @@ public class World(int startGold, Map map)
         return distance < HitRadius;
     }
 
-    public void CreateSpawnPoint()
+    /// <summary>
+    ///     gives the waves to play, starting with a pause before the first one
+    ///     throws if a wave uses a mob type that does not exist
+    /// </summary>
+    public void StartWaves(WaveConfig waves)
     {
+        foreach (var wave in waves.Waves)
+            foreach (var group in wave.Groups)
+                if (!_mobFactories.ContainsKey(group.MobType))
+                    throw new InvalidDataException($"unknown mob type \"{group.MobType}\" in the waves");
+
+        _waves = waves;
+        _waveIndex = 0;
+        _groupIndex = 0;
+        _spawnedInGroup = 0;
+        _spawnCountdownMs = waves.DelayBetweenWavesMs;   // time to build towers before wave 1
+    }
+
+    /// <summary>
+    ///     makes the mobs of the waves appear on the spawn, one after the other
+    /// </summary>
+    private void SpawnMobs(int elapsedMs)
+    {
+        if (_waves is null) return;
+
+        _spawnCountdownMs -= elapsedMs;
+
+        // "while" and not "if" : with a short interval, several mobs can be due in the same tick
+        while (_spawnCountdownMs <= 0 && _waveIndex < _waves.Waves.Count)
+        {
+            var wave = _waves.Waves[_waveIndex];
+            var group = wave.Groups[_groupIndex];
+
+            CurrentWave = _waveIndex + 1;
+            AddMob(_mobFactories[group.MobType].Spawn());
+            _spawnedInGroup++;
+
+            if (_spawnedInGroup < group.Count)
+            {
+                // next mob of the same group
+                _spawnCountdownMs += group.IntervalMs;
+            }
+            else if (_groupIndex + 1 < wave.Groups.Count)
+            {
+                // group finished : next group of the same wave
+                _groupIndex++;
+                _spawnedInGroup = 0;
+                _spawnCountdownMs += wave.Groups[_groupIndex].IntervalMs;
+            }
+            else
+            {
+                // wave finished : next wave, after a pause
+                _waveIndex++;
+                _groupIndex = 0;
+                _spawnedInGroup = 0;
+                _spawnCountdownMs += _waves.DelayBetweenWavesMs;
+            }
+        }
     }
 
     /// <summary>
@@ -130,7 +202,6 @@ public class World(int startGold, Map map)
         RemoveDeadEntities();
     }
 
-    private void SpawnMobs(int elapsedMs) { }
 
     private void MoveMobs(int elapsedMs)
     {
