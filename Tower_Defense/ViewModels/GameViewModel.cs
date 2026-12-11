@@ -7,11 +7,14 @@ using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 using System;              // pour TimeSpan et EventArgs
 using Avalonia.Threading;  // pour DispatcherTimer
+using Tower_Defense.Models.World;
 
 namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
+    private readonly World _world = new World(100);
+    private TowerFactory? _selectedFactory;
     
     public GameViewModel()
     {
@@ -25,7 +28,7 @@ public partial class GameViewModel : ViewModelBase
                     Tiles.Add(new TileViewModel(Brushes.Green, x, y));
             }
         }
-        LoadTowerTypes();
+        
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += OnTick;
         _timer.Start();
@@ -57,13 +60,12 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>
     /// code pour le shop
     /// </summary>
-    public List<IBuyable> TowerTypes { get; } = new();
+    public List<TowerFactory> TowerTypes { get; } = new()
+    {
+        new BaseTowerFactory(),      
+    };
 
-    private void LoadTowerTypes()
-    {        
-        foreach (Tower tower in TowerFactory.AvailableTowers())
-            TowerTypes.Add(tower);
-    }
+    
 
     private IBuyable? _selectedTower;
 

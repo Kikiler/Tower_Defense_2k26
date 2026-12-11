@@ -39,9 +39,13 @@ public class World(int startGold)
     }
 
     /// <summary>create a tower at [i, j], i and j representing typical iterating pattern for array like data structures </summary>
-    public void CreateBaseTowerAt(int i, int j)
+    public bool Build(TowerFactory factory, int i, int j)
     {
-        _ents.Add(new BaseTower(Grid[i, j]));
+        if (Budget < factory.Price) return false;
+
+        Budget -= factory.Price;
+        _ents.Add(factory.Create(Grid[i, j]));   // World ne sait pas QUELLE tour c'est
+        return true;
     }
 
     public void CreateSpawnPoint()
