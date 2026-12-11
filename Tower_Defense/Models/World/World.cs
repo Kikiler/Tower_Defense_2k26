@@ -21,6 +21,10 @@ public class World(int startGold, Map map)
     private const double HitRadius = 0.5;
     // speed of the projectiles, in tiles per second
     private const double ProjectileSpeed = 8.0;
+    // time a tower waits between two shots, in ms
+    private const int FireDelayMs = 1000;
+    // time left before each tower can shoot again, in ms (0 = ready)
+    private readonly Dictionary<Tower, int> _reload = new();
 
     public Map Map { get; } = map;
     private readonly Nexus _nexus = new(map.Path[^1]);
@@ -36,6 +40,7 @@ public class World(int startGold, Map map)
     {
         Budget += tower.GoldValue();
         _ents.Remove(tower);
+        _reload.Remove(tower);
     }
     
     public bool HasTowerAt(Position pos) => _ents.Any(e => e is Tower && e.Position == pos);
@@ -110,7 +115,7 @@ public class World(int startGold, Map map)
     {
         SpawnMobs(elapsedMs);
         MoveMobs(elapsedMs);
-        TowersShoot();
+        TowersShoot(elapsedMs);
         MoveProjectiles(elapsedMs);
         MoveProjectiles(elapsedMs);
         ProjectilesHit();
@@ -137,7 +142,26 @@ public class World(int startGold, Map map)
         }
     }
 
-    private void TowersShoot() { }
+    /// <summary>
+    ///     every tower that has reloaded shoots at a mob in its range
+    /// </summary>
+    private void TowersShoot(int elapsedMs)
+    {
+        foreach (var tower in _ents.OfType<Tower>().ToList())
+        {
+            // count down the time before the next shot, without going under 0
+            var reload = Math.Max(0, _reload.GetValueOrDefault(tower) - elapsedMs);
+            _reload[tower] = reload;
+            if (reload > 0) continue;              // still reloading
+
+            tower.TargetAmong(_ents);
+            var projectile = tower.Shoot();         // null if no mob in range
+            if (projectile is null) continue;
+
+            AddProjectile(projectile);
+            _reload[tower] = FireDelayMs;           // must wait before shooting again
+        }
+    }
 
     /// <summary>
     ///     every projectile flies toward the closest living mob
@@ -191,13 +215,13 @@ public class World(int startGold, Map map)
             }
         }
         return nearest;
-}
+    }
 
-/// <summary>
-///     distance between two points, in tiles (Pythagoras)
-/// </summary>
-private static double Distance(double x1, double y1, double x2, double y2)
-    => Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+    /// <summary>
+    ///     distance between two points, in tiles (Pythagoras)
+    /// </summary>
+    private static double Distance(double x1, double y1, double x2, double y2)
+        => Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
     /// <summary>
     ///     every projectile that touches a living mob damages it, once
     /// </summary>
@@ -238,6 +262,10 @@ private static double Distance(double x1, double y1, double x2, double y2)
             else if (ent is Projectile projectile)
             {
                 _projectilePos.Remove(projectile);
+            }
+            else if (ent is Tower tower)
+            {
+                _reload.Remove(tower);
             }
         }
     }
