@@ -25,7 +25,7 @@ public partial class GameViewModel : ViewModelBase
         new Position(9, 0),
        
     ]));
-    private TowerFactory? _selectedFactory;
+    
     
     public GameViewModel()
     {
@@ -93,37 +93,21 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void PlaceTower(TileViewModel tile)
     {
-        if (_selectedTower is null) return;        
-        if (HasTowerAt(tile.X, tile.Y)) return;    
-        if (Gold < _selectedTower.Price) return;  
+        if (_selectedTower is not TowerFactory factory) return;   // nothing to build selected
 
-        Gold -= _selectedTower.Price;                        
-        AddTowerToWorld(tile.X, tile.Y, _selectedTower.Name);    
-        _selectedTower = null;                                  
-                                                 
+        if (!_world.Build(factory, tile.X, tile.Y)) return;       // refused by the world
+
+        Gold = _world.Budget;    // the world has taken the price
+        _selectedTower = null;
     }
 
     
     private void RefreshTowers()
     {
         foreach (TileViewModel tile in Tiles)
-            tile.HasTower = HasTowerAt(tile.X, tile.Y);
+            tile.HasTower = _world.HasTowerAt(new Position(tile.X, tile.Y));
     }
 
-    /// <summary>
-    /// fake world (waiting faut the real world in folder World/)
-    /// </summary>
-    private readonly List<Position> _fakeWorldTowers = new();
-
-    private void AddTowerToWorld(int x, int y, string towerName)
-    {
-        _fakeWorldTowers.Add(new Position(x, y));   // later : world.Add(x, y, towerName);
-    }
-
-    private bool HasTowerAt(int x, int y)
-    {
-        return _fakeWorldTowers.Contains(new Position(x, y));   // later : world.GetTower(...)
-    }
     private void UpdateWorld(int elapsedMs)
     {
         _world.Update(elapsedMs);
@@ -135,7 +119,6 @@ public partial class GameViewModel : ViewModelBase
     /// code pour la map
     /// </summary>
     
-    // G = herbe (Grass), P = chemin (Path)
     
 
     public int Columns => _world.Map.Width;
