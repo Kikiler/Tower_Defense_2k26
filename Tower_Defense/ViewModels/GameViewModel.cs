@@ -13,7 +13,11 @@ namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
-    private readonly World _world = new World(100);
+    private readonly World _world = new World(100, new Map(16, 8, [
+        new Position(0, 4),
+        new Position(9, 4),
+        new Position(9, 7),
+    ]));
     private TowerFactory? _selectedFactory;
     
     public GameViewModel()

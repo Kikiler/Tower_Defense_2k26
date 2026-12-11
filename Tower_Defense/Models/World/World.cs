@@ -7,16 +7,16 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.World;
 
-public class World(int startGold)
+public class World(int startGold, Map map)
 {
     private readonly int timeInSecBeforeNextWave = 30;
     private readonly List<Entity> _ents = [];
 
-    private Nexus _nexus;
+    public Map Map { get; } = map;
+    private readonly Nexus _nexus = new(map.Path[^1]);
+    public SpawnPoint SpawnPoint { get; } = new RegularSpawnPoint(map.Path[0]);
 
     public List<Entity> Entities => [.. _ents];
-
-    public Position[,] Grid { get; } = new Position[25, 40];
 
     public int Budget { get; set; } = startGold;
 
@@ -27,24 +27,26 @@ public class World(int startGold)
         Budget += tower.GoldValue();
         _ents.Remove(tower);
     }
+    
+    public bool HasTowerAt(Position pos) => _ents.Any(e => e is Tower && e.Position == pos);
 
 
-    public void Initialize()
+    /// <summary>
+    ///     create a tower at [x, y] (x = column, y = row)
+    ///     refused outside the map, on the route, on another tower or without enough gold
+    /// </summary>
+    public bool Build(TowerFactory factory, int x, int y)
     {
-        for (var i = 0; i < 25; i++)
-        for (var j = 0; j < 40; j++)
-            Grid[i, j] = new Position(i, j);
+        if (x < 0 || y < 0) return false;   // new Position(-1, ...) would throw
+        var pos = new Position(x, y);
 
-        _nexus = new Nexus(Grid[13, 39]);
-    }
-
-    /// <summary>create a tower at [i, j], i and j representing typical iterating pattern for array like data structures </summary>
-    public bool Build(TowerFactory factory, int i, int j)
-    {
+        if (!Map.IsInside(pos)) return false;
+        if (Map.IsPath(x, y)) return false;
+        if (HasTowerAt(pos)) return false;
         if (Budget < factory.Price) return false;
 
         Budget -= factory.Price;
-        _ents.Add(factory.Create(Grid[i, j]));   // World ne sait pas QUELLE tour c'est
+        _ents.Add(factory.Create(pos));   // World ne sait pas QUELLE tour c'est
         return true;
     }
 
