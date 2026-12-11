@@ -158,7 +158,29 @@ public class World(int startGold, Map map)
         }
     }
 
-    private void RemoveDeadEntities() { }
+    /// <summary>
+    ///     removes every dead entity from the world
+    ///     a killed mob gives its gold value to the budget
+    /// </summary>
+    private void RemoveDeadEntities()
+    {
+        foreach (var ent in _ents.ToList())
+        {
+            if (ent.IsAlive()) continue;
+
+            _ents.Remove(ent);
+
+            if (ent is Mob mob)
+            {
+                Budget += mob.GoldValue();   // reward for the kill
+                _progress.Remove(mob);
+            }
+            else if (ent is Projectile projectile)
+            {
+                _projectilePos.Remove(projectile);
+            }
+        }
+    }
 
     /// <summary>
     ///     removes an entity who touched the nexus
@@ -169,8 +191,14 @@ public class World(int startGold, Map map)
     {
         foreach (var ent in _ents.ToList())
         {
-            if (ent is not Mob) continue;
-            if (_nexus.IsAround(ent.Position)) _ents.Remove(ent);
+            if (ent is not Mob mob) continue;
+            if (!mob.IsAlive()) continue;   // already dead : RemoveDeadEntities gives its gold
+
+            if (_nexus.IsAround(mob.Position))
+            {
+                _ents.Remove(mob);
+                _progress.Remove(mob);
+            }
         }
     }
 }

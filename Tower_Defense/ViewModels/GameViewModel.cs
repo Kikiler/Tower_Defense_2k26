@@ -51,7 +51,8 @@ public partial class GameViewModel : ViewModelBase
     // Appelée automatiquement toutes les 100 ms
     private void OnTick(object? sender, EventArgs e)
     {
-        UpdateWorld(100);   // le Model avance de 100 ms
+        UpdateWorld(100);
+        Gold = _world.Budget;   // le Model avance de 100 ms
         RefreshTowers();  
         RefreshMobs(); 
     }
