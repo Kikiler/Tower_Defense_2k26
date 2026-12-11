@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Tower_Defense.Models.Balls;
+using Tower_Defense.Models.Projectiles;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
@@ -13,6 +13,7 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
     private int damage = 25;
+    private ProjectileFactory projectileFactory = new BaseProjectileFactory();   // le type de projectile de cette tour
 
 
     public override void TakeDamage(int damage)
@@ -20,10 +21,10 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
         HpBar -= damage;
     }
     
-    public override Ball? Shoot()
+    public override Projectile? Shoot()
     {
         if (Target is not null)
-            return new BaseProjectile(Position, Vector.Towards(Position, Target.Position));
+            return projectileFactory.Create(Position, Target.Position);
         return null;
     }
 

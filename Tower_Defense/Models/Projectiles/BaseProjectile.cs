@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
-namespace Tower_Defense.Models.Balls;
+namespace Tower_Defense.Models.Projectiles;
 
-public class BaseProjectile(Position pos, Vector v) : Ball(pos, v)
+public class BaseProjectile(Position pos, Vector v) : Projectile(pos, v)
 {
     public override void Move(Position position)
     {

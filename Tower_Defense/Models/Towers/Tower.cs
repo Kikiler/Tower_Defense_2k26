@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Tower_Defense.Models.Balls;
+using Tower_Defense.Models.Projectiles;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 using Tower_Defense.Models.Mobs;
@@ -28,7 +28,7 @@ public abstract class Tower(Position pos, int price) : Entity(pos), IDamageable,
 
     public abstract void TakeDamage(int damage);
 
-    public abstract Ball? Shoot();
+    public abstract Projectile? Shoot();
 
     public abstract void Attack();
 

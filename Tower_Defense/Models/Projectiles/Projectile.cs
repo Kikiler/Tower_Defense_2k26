@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
-namespace Tower_Defense.Models.Balls;
+namespace Tower_Defense.Models.Projectiles;
 
-public abstract class Ball(Position pos, Vector v) : Entity(pos), IMovable
+public abstract class Projectile(Position pos, Vector v) : Entity(pos), IMovable
 {
     protected bool HasCollided = false;
 
