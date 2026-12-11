@@ -55,6 +55,30 @@ public class World(int startGold, Map map)
     }
 
     /// <summary>
+    ///     advances the world by elapsedMs milliseconds
+    ///     called by the ViewModel at every tick of the timer
+    /// </summary>
+    public void Update(int elapsedMs)
+    {
+        SpawnMobs(elapsedMs);
+        MoveMobs(elapsedMs);
+        TowersShoot();
+        MoveProjectiles(elapsedMs);
+        NexusKillOnTouch();
+        RemoveDeadEntities();
+    }
+
+    private void SpawnMobs(int elapsedMs) { }
+
+    private void MoveMobs(int elapsedMs) { }
+
+    private void TowersShoot() { }
+
+    private void MoveProjectiles(int elapsedMs) { }
+
+    private void RemoveDeadEntities() { }
+
+    /// <summary>
     ///     removes an entity who touched the nexus
     ///     this method CHANGES ENTITIES so be careful to NOT give a copy of the list of entities in the world
     ///     this method expects to get the real list containing all the entities of the world
