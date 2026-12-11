@@ -10,6 +10,7 @@ using Avalonia.Threading;  // pour DispatcherTimer
 using Tower_Defense.Models.World;
 using Tower_Defense.Models.Mobs;
 using System.Collections.ObjectModel;
+using Tower_Defense.Models.Projectiles;
 
 namespace Tower_Defense.ViewModels;
 
@@ -55,6 +56,7 @@ public partial class GameViewModel : ViewModelBase
         Gold = _world.Budget;   // le Model avance de 100 ms
         RefreshTowers();  
         RefreshMobs(); 
+        RefreshProjectiles();
     }
 
 
@@ -137,6 +139,20 @@ public partial class GameViewModel : ViewModelBase
             {
                 var (x, y) = _world.MobPosition(mob);
                 Mobs.Add(new MobViewModel(x * TileSize, y * TileSize));
+            }
+        }
+    }
+    public ObservableCollection<ProjectileViewModel> Projectiles { get; } = new();
+
+    private void RefreshProjectiles()
+    {
+        Projectiles.Clear();
+        foreach (var e in _world.Entities)
+        {
+            if (e is Projectile projectile)
+            {
+                var (x, y) = _world.ProjectilePosition(projectile);
+                Projectiles.Add(new ProjectileViewModel(x * TileSize, y * TileSize));
             }
         }
     }

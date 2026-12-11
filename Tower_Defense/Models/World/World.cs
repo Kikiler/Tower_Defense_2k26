@@ -83,6 +83,12 @@ public class World(int startGold, Map map)
         return (from.X + (to.X - from.X) * t,
                 from.Y + (to.Y - from.Y) * t);
     }
+
+    /// <summary>
+    ///     exact position of a projectile, with decimals, for the display
+    ///     X = column, Y = row
+    /// </summary>
+    public (double X, double Y) ProjectilePosition(Projectile projectile) => _projectilePos[projectile];
     /// <summary>
     ///     adds a projectile to the world, at the position where it is created (the tower)
     /// </summary>
