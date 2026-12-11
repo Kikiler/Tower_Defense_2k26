@@ -110,6 +110,9 @@ public class World(int startGold, Map map)
         MoveMobs(elapsedMs);
         TowersShoot();
         MoveProjectiles(elapsedMs);
+        MoveProjectiles(elapsedMs);
+        ProjectilesHit();
+        NexusKillOnTouch();
         NexusKillOnTouch();
         RemoveDeadEntities();
     }
@@ -135,6 +138,25 @@ public class World(int startGold, Map map)
     private void TowersShoot() { }
 
     private void MoveProjectiles(int elapsedMs) { }
+    /// <summary>
+    ///     every projectile that touches a living mob damages it, once
+    /// </summary>
+    private void ProjectilesHit()
+    {
+        foreach (var projectile in _ents.OfType<Projectile>())
+        {
+            if (!projectile.IsAlive()) continue;          // already spent
+
+            foreach (var mob in _ents.OfType<Mob>())
+            {
+                if (!mob.IsAlive()) continue;             // don't waste a shot on a dead mob
+                if (!Touches(projectile, mob)) continue;
+
+                projectile.Hit(mob);
+                break;                                    // one projectile = one hit
+            }
+        }
+    }
 
     private void RemoveDeadEntities() { }
 

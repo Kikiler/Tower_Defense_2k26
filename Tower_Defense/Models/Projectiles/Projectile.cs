@@ -22,6 +22,14 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
     }
 
     public abstract bool CollidedWith(List<Entity> entities);
+    /// <summary>
+    ///     applies the damage of this projectile to what it hit, then the projectile is spent
+    /// </summary>
+    public void Hit(IDamageable target)
+    {
+        target.TakeDamage(Damage);
+        HasCollided = true;
+    }
 
     public abstract void Move(Position position);
     
