@@ -8,6 +8,8 @@ using Tower_Defense.Models.Utils;
 using System;              // pour TimeSpan et EventArgs
 using Avalonia.Threading;  // pour DispatcherTimer
 using Tower_Defense.Models.World;
+using Tower_Defense.Models.Mobs;
+using System.Collections.ObjectModel;
 
 namespace Tower_Defense.ViewModels;
 
@@ -42,6 +44,7 @@ public partial class GameViewModel : ViewModelBase
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += OnTick;
         _timer.Start();
+        _world.AddMob(new BaseMob(_world.Map.Path[0]));
     }
     //timer
     private readonly DispatcherTimer _timer;
@@ -49,7 +52,8 @@ public partial class GameViewModel : ViewModelBase
     private void OnTick(object? sender, EventArgs e)
     {
         UpdateWorld(100);   // le Model avance de 100 ms
-        RefreshTowers();    // l'affichage relit le Model
+        RefreshTowers();  
+        RefreshMobs(); 
     }
 
 
@@ -122,7 +126,8 @@ public partial class GameViewModel : ViewModelBase
     }
     private void UpdateWorld(int elapsedMs)
     {
-    // later : world.Update(elapsedMs);
+        _world.Update(elapsedMs);
+        
     }
 
 
@@ -134,6 +139,23 @@ public partial class GameViewModel : ViewModelBase
     
 
     public int Columns => _world.Map.Width;
+    // size of one tile in pixels : must match Width/Height of a tile in GameView.axaml
+    private const int TileSize = 16;
+
+    public ObservableCollection<MobViewModel> Mobs { get; } = new();
+
+    private void RefreshMobs()
+    {
+        Mobs.Clear();
+        foreach (var e in _world.Entities)
+        {
+            if (e is Mob mob)
+            {
+                var (x, y) = _world.MobPosition(mob);
+                Mobs.Add(new MobViewModel(x * TileSize, y * TileSize));
+            }
+        }
+    }
     public List<TileViewModel> Tiles { get; } = new();
     
     

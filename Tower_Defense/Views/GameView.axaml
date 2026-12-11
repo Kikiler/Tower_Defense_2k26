@@ -10,35 +10,57 @@
     <DockPanel Grid.ColumnSpan="3">
         
         <Viewbox>
-            <ItemsControl ItemsSource="{Binding Tiles}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+            <Panel>
+                <ItemsControl ItemsSource="{Binding Tiles}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
 
-                <!-- orgenize tile (grid) -->
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="{Binding Columns}" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+                    <!-- orgenize tile (grid) -->
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding Columns}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-                <!-- 1 tile design -->
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TileViewModel">
-                        <Button Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).PlaceTowerCommand}"
-                                CommandParameter="{Binding}"
-                                Padding="0"
-                                BorderThickness="0"
-                                CornerRadius="0">
-                            <Panel Width="16" Height="16">
-                                <Rectangle Fill="{Binding Color}" Stroke="Black" />
-                                <Polygon Points="8,2 14,14 2,14"
-                                        Fill="Red"
-                                        IsVisible="{Binding HasTower}" />
-                            </Panel>
-                        </Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                    <!-- 1 tile design -->
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TileViewModel">
+                            <Button Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).PlaceTowerCommand}"
+                                    CommandParameter="{Binding}"
+                                    Padding="0"
+                                    BorderThickness="0"
+                                    CornerRadius="0">
+                                <Panel Width="16" Height="16">
+                                    <Rectangle Fill="{Binding Color}" Stroke="Black" />
+                                    <Polygon Points="8,2 14,14 2,14"
+                                            Fill="Red"
+                                            IsVisible="{Binding HasTower}" />
+                                </Panel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Mobs}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:MobViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobViewModel">
+                            <Ellipse Width="12" Height="12" Margin="2" Fill="Purple" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
         </Viewbox>
         
     </DockPanel>
