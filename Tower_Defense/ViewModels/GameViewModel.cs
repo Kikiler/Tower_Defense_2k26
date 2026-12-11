@@ -13,20 +13,26 @@ namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
+    //road to the nexus
     private readonly World _world = new World(100, new Map(16, 8, [
-        new Position(0, 4),
-        new Position(9, 4),
-        new Position(9, 7),
+        new Position(8, 7),
+        new Position(8, 5),
+        new Position(4, 5),
+        new Position(4, 3),
+        new Position(9, 3),
+        new Position(9, 0),
+       
     ]));
     private TowerFactory? _selectedFactory;
     
     public GameViewModel()
     {
-        for (int y = 0; y < _map.Length; y++)
+        var map = _world.Map;
+        for (int y = 0; y < map.Height; y++)
         {
-            for (int x = 0; x < _map[y].Length; x++)
+            for (int x = 0; x < map.Width; x++)
             {
-                if (_map[y][x] == 'P')
+                if (map.IsPath(x, y))
                     Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
                 else
                     Tiles.Add(new TileViewModel(Brushes.Green, x, y));
@@ -125,19 +131,9 @@ public partial class GameViewModel : ViewModelBase
     /// </summary>
     
     // G = herbe (Grass), P = chemin (Path)
-    private readonly string[] _map =
-    {
-        "GGGGGGGGGGGGGGGG",
-        "GGGGGGGGGGGGGGGG",
-        "GGGGGGGPGGGGGGGG",
-        "GGGGGGGPGGGGGGGG",
-        "PPPPPPPPPPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-    };
+    
 
-    public int Columns => _map[0].Length;
+    public int Columns => _world.Map.Width;
     public List<TileViewModel> Tiles { get; } = new();
     
     
