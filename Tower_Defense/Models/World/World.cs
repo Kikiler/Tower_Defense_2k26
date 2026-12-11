@@ -19,6 +19,8 @@ public class World(int startGold, Map map)
     private readonly Dictionary<Projectile, (double X, double Y)> _projectilePos = new();
     
     private const double HitRadius = 0.5;
+    // speed of the projectiles, in tiles per second
+    private const double ProjectileSpeed = 8.0;
 
     public Map Map { get; } = map;
     private readonly Nexus _nexus = new(map.Path[^1]);
@@ -137,7 +139,65 @@ public class World(int startGold, Map map)
 
     private void TowersShoot() { }
 
-    private void MoveProjectiles(int elapsedMs) { }
+    /// <summary>
+    ///     every projectile flies toward the closest living mob
+    ///     a projectile with nothing left to chase disappears
+    /// </summary>
+    private void MoveProjectiles(int elapsedMs)
+    {
+        var step = ProjectileSpeed * elapsedMs / 1000.0;   // tiles traveled during this tick
+
+        foreach (var projectile in _projectilePos.Keys.ToList())
+        {
+            var (px, py) = _projectilePos[projectile];
+            var target = NearestMob(px, py);
+
+            if (target is null)                 // no mob left : the projectile is lost
+            {
+                _ents.Remove(projectile);
+                _projectilePos.Remove(projectile);
+                continue;
+            }
+
+            var (mx, my) = MobPosition(target);
+            var distance = Distance(px, py, mx, my);
+
+            if (distance <= step)               // close enough : lands on the mob
+                _projectilePos[projectile] = (mx, my);
+            else                                // moves "step" tiles toward the mob
+                _projectilePos[projectile] = (px + (mx - px) / distance * step,
+                                            py + (my - py) / distance * step);
+        }
+    }
+
+    /// <summary>
+    ///     the living mob closest to the point (x, y), or null if there is none
+    /// </summary>
+    private Mob? NearestMob(double x, double y)
+    {
+        Mob? nearest = null;
+        var best = double.MaxValue;
+
+        foreach (var mob in _ents.OfType<Mob>())
+        {
+            if (!mob.IsAlive()) continue;
+
+            var (mx, my) = MobPosition(mob);
+            var d = Distance(x, y, mx, my);
+            if (d < best)
+            {
+                best = d;
+                nearest = mob;
+            }
+        }
+        return nearest;
+}
+
+/// <summary>
+///     distance between two points, in tiles (Pythagoras)
+/// </summary>
+private static double Distance(double x1, double y1, double x2, double y2)
+    => Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
     /// <summary>
     ///     every projectile that touches a living mob damages it, once
     /// </summary>
@@ -200,5 +260,5 @@ public class World(int startGold, Map map)
                 _progress.Remove(mob);
             }
         }
-    }
+    } 
 }
