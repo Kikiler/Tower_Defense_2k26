@@ -4,9 +4,10 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Projectiles;
 
-public abstract class Projectile(Position pos, Vector v) : Entity(pos), IMovable
+public abstract class Projectile(Position pos, Vector v, int damage) : Entity(pos), IMovable
 {
     protected bool HasCollided = false;
+    protected int Damage = damage;
 
     public Vector Direction // unit vector in position per second
     {

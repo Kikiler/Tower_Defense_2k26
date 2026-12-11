@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Tower_Defense.Models.Entities;
+using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Projectiles;
 
-public class BaseProjectile(Position pos, Vector v) : Projectile(pos, v)
+public class BaseProjectile(Position pos, Vector v, int damage) : Projectile(pos, v, damage)
 {
     public override void Move(Position position)
     {
@@ -26,12 +27,9 @@ public class BaseProjectile(Position pos, Vector v) : Projectile(pos, v)
     {
         foreach (var entity in entities)
         {
-            if (entity.Position.Equals(Position))
+            if (entity is Mob mob && mob.Position.Equals(Position))
             {
-                if (entity is IDamageable e)
-                {
-                    e.TakeDamage(10);
-                }
+                mob.TakeDamage(Damage);
                 HasCollided = true;
                 return true;
             }

@@ -24,13 +24,13 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
     public override Projectile? Shoot()
     {
         if (Target is not null)
-            return projectileFactory.Create(Position, Target.Position);
+            return projectileFactory.Create(Position, Target.Position, damage);
         return null;
     }
 
     public override int UpgradeCost => 20 * Level;
     protected override void OnUpgrade() => damage += 10;
-    public override void Attack() => Target?.TakeDamage(damage);
+    public override void Attack() { }   // les dégâts passent par les projectiles (Shoot)
 
     
 
