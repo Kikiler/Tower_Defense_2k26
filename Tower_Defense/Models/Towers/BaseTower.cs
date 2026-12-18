@@ -12,7 +12,7 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    private int damage = 25;
+    private int _damage = 25;
     private ProjectileFactory projectileFactory = new BaseProjectileFactory();   // le type de projectile de cette tour
 
 
@@ -24,13 +24,12 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
     public override Projectile? Shoot()
     {
         if (Target is not null)
-            return projectileFactory.Create(Position, Target.Position, damage);
+            return projectileFactory.Create(Position, Target.Position, _damage);
         return null;
     }
 
     public override int UpgradeCost => 20 * Level;
-    protected override void OnUpgrade() => damage += 10;
-    public override void Attack() { }   // les dégâts passent par les projectiles (Shoot)
+    protected override void OnUpgrade() => _damage += 10;
 
     
 

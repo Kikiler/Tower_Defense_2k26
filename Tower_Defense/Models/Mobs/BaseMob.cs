@@ -45,27 +45,5 @@ public class BaseMob(Position position) : Mob(position), IMovable
         return res;
     }
 
-    public override void Attack()
-    {
-            Target?.TakeDamage(25);
-    }
-
-    public override void TargetAmong(List<Entity> entities)
-    {
-        foreach (var entity in entities)
-        {
-            if (entity is Tower t)
-            {
-                if (Target is null)
-                {
-                    Target = t;
-                }
-                else
-                {
-                    Target = Position.Distance(t.Position) < Position.Distance(Target.Position) 
-                        ? t : Target;
-                }
-            }
-        }
-    }
+    public override int Attack() => 25;
 }
