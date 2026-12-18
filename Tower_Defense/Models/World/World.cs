@@ -349,8 +349,6 @@ public class World(int startGold, Map map)
 
     /// <summary>
     ///     removes an entity who touched the nexus
-    ///     this method CHANGES ENTITIES so be careful to NOT give a copy of the list of entities in the world
-    ///     this method expects to get the real list containing all the entities of the world
     /// </summary>
     public void NexusKillOnTouch()
     {
