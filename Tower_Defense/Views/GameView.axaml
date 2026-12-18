@@ -10,32 +10,84 @@
     <DockPanel Grid.ColumnSpan="3">
         
         <Viewbox>
-            <ItemsControl ItemsSource="{Binding Tiles}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+            <Panel>
+                <ItemsControl ItemsSource="{Binding Tiles}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
 
-                <!-- Comment ranger les tuiles : en grille -->
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="{Binding Columns}" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+                    <!-- orgenize tile (grid) -->
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding Columns}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-                <!-- À quoi ressemble UNE tuile -->
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TileViewModel">
-                        <Rectangle Width="16" Height="16"
-                                Fill="{Binding Color}"
-                                Stroke="Black" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                    <!-- 1 tile design -->
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TileViewModel">
+                            <Button Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).PlaceTowerCommand}"
+                                    CommandParameter="{Binding}"
+                                    Padding="0"
+                                    BorderThickness="0"
+                                    CornerRadius="0">
+                                <Panel Width="16" Height="16">
+                                    <Rectangle Fill="{Binding Color}" Stroke="Black" />
+                                    <Polygon Points="8,2 14,14 2,14"
+                                            Fill="Red"
+                                            IsVisible="{Binding HasTower}" />
+                                </Panel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Mobs}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:MobViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobViewModel">
+                            <Ellipse Width="12" Height="12" Margin="2" Fill="Purple" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- projectiles, drawn over the mobs -->
+                <ItemsControl ItemsSource="{Binding Projectiles}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:ProjectileViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProjectileViewModel">
+                            <Ellipse Width="6" Height="6" Margin="5" Fill="Yellow" Stroke="Black" StrokeThickness="0.5" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
         </Viewbox>
         
     </DockPanel>
     
 
-    <!-- affichage du shop-->
+    <!--shop-->
 
     <Border Grid.Column="2"
             IsVisible="{Binding IsShopOpen}"
@@ -52,21 +104,21 @@
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
 
-        <!-- À quoi ressemble UN type de tour : un bouton -->
+        <!-- buyable item design -->
                 <ItemsControl.ItemTemplate >
                     <DataTemplate x:DataType="entities:IBuyable" >
                         <DockPanel>
 
-                            <!-- Le prix, collé à droite -->
+                            <!-- price design -->
                             <TextBlock DockPanel.Dock="Right"
                                     Text="{Binding Price, StringFormat='{}{0} or'}"
                                     Foreground="White"
                                     VerticalAlignment="Center"
                                     Margin="10,0,0,0" />
 
-                            <!-- Le bouton prend toute la place qui reste -->
+                            <!-- button design -->
                             <Button Content="{Binding Name}"
-                                    Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).BuyTowerCommand}"
+                                    Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).SelectTowerCommand}"
                                     CommandParameter="{Binding}"
                                     HorizontalAlignment="Stretch"
                                     Background="#CCFDFCF9" />
@@ -88,10 +140,14 @@
 
 
 
-    <TextBlock  Grid.Column="0"
-                Text="{Binding Gold, StringFormat='Or : {0}'}"
-                FontSize="20"
-                Margin="10" />
+    <StackPanel Grid.Column="0"
+                    Margin="10"
+                    Spacing="4"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top">
+        <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="20" />
+        <TextBlock Text="{Binding WaveNumber, StringFormat='Vague : {0}'}" FontSize="20" />
+    </StackPanel>
     
 </Grid>
 

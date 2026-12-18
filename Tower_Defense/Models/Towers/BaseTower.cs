@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Tower_Defense.Models.Balls;
+using Tower_Defense.Models.Projectiles;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
@@ -7,14 +7,13 @@ using Tower_Defense.Models.Utils;
 namespace Tower_Defense.Models.Towers;
 
 
-public class BaseTower(Position pos) : Tower(pos)
+public class BaseTower(Position pos, int price) : Tower(pos, price)
 {
-    protected Mob? Target;
 
     public override int HpBar { get; set; } = 100;
     public override int Range { get; } = 5;
-    public override int Price {get; }= 100; 
-    public override string Name {get; }= "Base"; 
+    private int damage = 25;
+    private ProjectileFactory projectileFactory = new BaseProjectileFactory();   // le type de projectile de cette tour
 
 
     public override void TakeDamage(int damage)
@@ -22,38 +21,17 @@ public class BaseTower(Position pos) : Tower(pos)
         HpBar -= damage;
     }
     
-    public override Ball? Shoot()
+    public override Projectile? Shoot()
     {
         if (Target is not null)
-            return new BaseProjectile(Position, Vector.Towards(Position, Target.Position));
+            return projectileFactory.Create(Position, Target.Position, damage);
         return null;
     }
 
-    public override void Attack()
-    {
-        Target?.TakeDamage(25);
-    }
-
-    public override int GoldValue() => 20;
+    public override int UpgradeCost => 20 * Level;
+    protected override void OnUpgrade() => damage += 10;
+    public override void Attack() { }   // les dégâts passent par les projectiles (Shoot)
 
     
 
-    public override void TargetAmong(List<Entity> entities)
-    {
-        if (Target is not null && IsInRange(Target))
-        {
-            return;
-        }
-
-        Entity? currentPotentialTarget = entities[0];
-        foreach (var potentialTarget in entities)
-        {
-            if (IsInRange(potentialTarget) && potentialTarget.Position.Distance(Position)
-                < currentPotentialTarget.Position.Distance(Position) && potentialTarget is Mob mob)
-            {
-                Target = mob;
-                currentPotentialTarget = mob;
-            }
-        }
-    }
 }

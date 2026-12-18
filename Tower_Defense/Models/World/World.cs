@@ -4,42 +4,347 @@ using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
+using System;
+using Tower_Defense.Models.Projectiles;
+using System.IO;
 
 namespace Tower_Defense.Models.World;
 
-public class World(int startGold)
+public class World(int startGold, Map map)
 {
-    private readonly int timeInSecBeforeNextWave = 30;
     private readonly List<Entity> _ents = [];
+    private readonly Dictionary<Mob, double> _progress = new();
+    private const double MobSpeed = 2.0;
+    
+    private readonly Dictionary<Projectile, (double X, double Y)> _projectilePos = new();
+    
+    private const double HitRadius = 0.5;
+    // speed of the projectiles, in tiles per second
+    private const double ProjectileSpeed = 8.0;
+    // time a tower waits between two shots, in ms
+    private const int FireDelayMs = 1000;
+    // time left before each tower can shoot again, in ms (0 = ready)
+    private readonly Dictionary<Tower, int> _reload = new();
 
-    private Nexus _nexus;
+    // mob types that can be used in waves.json -> the factory that creates them on the spawn
+    private readonly Dictionary<string, AbstractMobFactory> _mobFactories = new()
+    {
+        ["base"] = new BaseMobFactory(map.Path[0]),
+    };
+
+    // the waves to play (null = no waves : nothing spawns)
+    private WaveConfig? _waves;
+    // the next mob to spawn : wave n°_waveIndex, group n°_groupIndex, already _spawnedInGroup mobs of that group
+    private int _waveIndex;
+    private int _groupIndex;
+    private int _spawnedInGroup;
+    // time left before the next mob spawns, in ms
+    private int _spawnCountdownMs;
+
+
+    public Map Map { get; } = map;
+    private readonly Nexus _nexus = new(map.Path[^1]);
+    public SpawnPoint SpawnPoint { get; } = new RegularSpawnPoint(map.Path[0]);
 
     public List<Entity> Entities => [.. _ents];
-
-    public Position[,] Grid { get; } = new Position[25, 40];
 
     public int Budget { get; set; } = startGold;
 
     public int CurrentWave { get; set; } = 0;
 
-
-    public void Initialize()
+    public void Sell(Tower tower)
     {
-        for (var i = 0; i < 25; i++)
-        for (var j = 0; j < 40; j++)
-            Grid[i, j] = new Position(i, j);
+        Budget += tower.GoldValue();
+        _ents.Remove(tower);
+        _reload.Remove(tower);
+    }
+    
+    public bool HasTowerAt(Position pos) => _ents.Any(e => e is Tower && e.Position == pos);
 
-        _nexus = new Nexus(Grid[13, 39]);
+
+    /// <summary>
+    ///     create a tower at [x, y] (x = column, y = row)
+    ///     refused outside the map, on the route, on another tower or without enough gold
+    /// </summary>
+    public bool Build(TowerFactory factory, int x, int y)
+    {
+        if (x < 0 || y < 0) return false;   // new Position(-1, ...) would throw
+        var pos = new Position(x, y);
+
+        if (!Map.IsInside(pos)) return false;
+        if (Map.IsPath(x, y)) return false;
+        if (HasTowerAt(pos)) return false;
+        if (Budget < factory.Price) return false;
+
+        Budget -= factory.Price;
+        _ents.Add(factory.Create(pos));   // World ne sait pas QUELLE tour c'est
+        return true;
+    }
+    public void AddMob(Mob mob)
+    {
+        _ents.Add(mob);
+        _progress[mob] = 0;
+    }
+    public (double X, double Y) MobPosition(Mob mob)
+    {
+        var progress = _progress[mob];
+        var i = (int)progress;          // last tile passed
+        var t = progress - i;           // how far toward the next tile, between 0 and 1
+
+        var from = Map.Path[i];
+        if (i == Map.Path.Count - 1)    // on the nexus : there is no next tile
+            return (from.X, from.Y);
+
+        var to = Map.Path[i + 1];
+        return (from.X + (to.X - from.X) * t,
+                from.Y + (to.Y - from.Y) * t);
     }
 
-    /// <summary>create a tower at [i, j], i and j representing typical iterating pattern for array like data structures </summary>
-    public void CreateBaseTowerAt(int i, int j)
+    /// <summary>
+    ///     exact position of a projectile, with decimals, for the display
+    ///     X = column, Y = row
+    /// </summary>
+    public (double X, double Y) ProjectilePosition(Projectile projectile) => _projectilePos[projectile];
+    /// <summary>
+    ///     adds a projectile to the world, at the position where it is created (the tower)
+    /// </summary>
+    private void AddProjectile(Projectile projectile)
     {
-        _ents.Add(new BaseTower(Grid[i, j]));
+        _ents.Add(projectile);
+        _projectilePos[projectile] = (projectile.Position.X, projectile.Position.Y);
     }
 
-    public void CreateSpawnPoint()
+    /// <summary>
+    ///     true if the projectile is close enough to the mob to hit it
+    /// </summary>
+    private bool Touches(Projectile projectile, Mob mob)
     {
+        var (px, py) = _projectilePos[projectile];
+        var (mx, my) = MobPosition(mob);
+        var distance = Math.Sqrt((px - mx) * (px - mx) + (py - my) * (py - my));
+        return distance < HitRadius;
+    }
+
+    /// <summary>
+    ///     gives the waves to play, starting with a pause before the first one
+    ///     throws if a wave uses a mob type that does not exist
+    /// </summary>
+    public void StartWaves(WaveConfig waves)
+    {
+        foreach (var wave in waves.Waves)
+            foreach (var group in wave.Groups)
+                if (!_mobFactories.ContainsKey(group.MobType))
+                    throw new InvalidDataException($"unknown mob type \"{group.MobType}\" in the waves");
+
+        _waves = waves;
+        _waveIndex = 0;
+        _groupIndex = 0;
+        _spawnedInGroup = 0;
+        _spawnCountdownMs = waves.DelayBetweenWavesMs;   // time to build towers before wave 1
+    }
+
+    /// <summary>
+    ///     makes the mobs of the waves appear on the spawn, one after the other
+    /// </summary>
+    private void SpawnMobs(int elapsedMs)
+    {
+        if (_waves is null) return;
+
+        _spawnCountdownMs -= elapsedMs;
+
+        // "while" and not "if" : with a short interval, several mobs can be due in the same tick
+        while (_spawnCountdownMs <= 0 && _waveIndex < _waves.Waves.Count)
+        {
+            var wave = _waves.Waves[_waveIndex];
+            var group = wave.Groups[_groupIndex];
+
+            CurrentWave = _waveIndex + 1;
+            AddMob(_mobFactories[group.MobType].Spawn());
+            _spawnedInGroup++;
+
+            if (_spawnedInGroup < group.Count)
+            {
+                // next mob of the same group
+                _spawnCountdownMs += group.IntervalMs;
+            }
+            else if (_groupIndex + 1 < wave.Groups.Count)
+            {
+                // group finished : next group of the same wave
+                _groupIndex++;
+                _spawnedInGroup = 0;
+                _spawnCountdownMs += wave.Groups[_groupIndex].IntervalMs;
+            }
+            else
+            {
+                // wave finished : next wave, after a pause
+                _waveIndex++;
+                _groupIndex = 0;
+                _spawnedInGroup = 0;
+                _spawnCountdownMs += _waves.DelayBetweenWavesMs;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     advances the world by elapsedMs milliseconds
+    ///     called by the ViewModel at every tick of the timer
+    /// </summary>
+    public void Update(int elapsedMs)
+    {
+        SpawnMobs(elapsedMs);
+        MoveMobs(elapsedMs);
+        TowersShoot(elapsedMs);
+        MoveProjectiles(elapsedMs);
+        MoveProjectiles(elapsedMs);
+        ProjectilesHit();
+        NexusKillOnTouch();
+        NexusKillOnTouch();
+        RemoveDeadEntities();
+    }
+
+
+    private void MoveMobs(int elapsedMs)
+    {
+        var last = Map.Path.Count - 1;   // index of the nexus tile
+
+        foreach (var mob in _progress.Keys.ToList())
+        {
+            var progress = _progress[mob] + MobSpeed * elapsedMs / 1000.0;
+            if (progress > last) progress = last;   // stops on the nexus
+            _progress[mob] = progress;
+
+            // the tile the mob is on = the last tile of the route it has passed
+            if (mob is IMovable movable)
+                movable.Move(Map.Path[(int)progress]);
+        }
+    }
+
+    /// <summary>
+    ///     every tower that has reloaded shoots at a mob in its range
+    /// </summary>
+    private void TowersShoot(int elapsedMs)
+    {
+        foreach (var tower in _ents.OfType<Tower>().ToList())
+        {
+            // count down the time before the next shot, without going under 0
+            var reload = Math.Max(0, _reload.GetValueOrDefault(tower) - elapsedMs);
+            _reload[tower] = reload;
+            if (reload > 0) continue;              // still reloading
+
+            tower.TargetAmong(_ents);
+            var projectile = tower.Shoot();         // null if no mob in range
+            if (projectile is null) continue;
+
+            AddProjectile(projectile);
+            _reload[tower] = FireDelayMs;           // must wait before shooting again
+        }
+    }
+
+    /// <summary>
+    ///     every projectile flies toward the closest living mob
+    ///     a projectile with nothing left to chase disappears
+    /// </summary>
+    private void MoveProjectiles(int elapsedMs)
+    {
+        var step = ProjectileSpeed * elapsedMs / 1000.0;   // tiles traveled during this tick
+
+        foreach (var projectile in _projectilePos.Keys.ToList())
+        {
+            var (px, py) = _projectilePos[projectile];
+            var target = NearestMob(px, py);
+
+            if (target is null)                 // no mob left : the projectile is lost
+            {
+                _ents.Remove(projectile);
+                _projectilePos.Remove(projectile);
+                continue;
+            }
+
+            var (mx, my) = MobPosition(target);
+            var distance = Distance(px, py, mx, my);
+
+            if (distance <= step)               // close enough : lands on the mob
+                _projectilePos[projectile] = (mx, my);
+            else                                // moves "step" tiles toward the mob
+                _projectilePos[projectile] = (px + (mx - px) / distance * step,
+                                            py + (my - py) / distance * step);
+        }
+    }
+
+    /// <summary>
+    ///     the living mob closest to the point (x, y), or null if there is none
+    /// </summary>
+    private Mob? NearestMob(double x, double y)
+    {
+        Mob? nearest = null;
+        var best = double.MaxValue;
+
+        foreach (var mob in _ents.OfType<Mob>())
+        {
+            if (!mob.IsAlive()) continue;
+
+            var (mx, my) = MobPosition(mob);
+            var d = Distance(x, y, mx, my);
+            if (d < best)
+            {
+                best = d;
+                nearest = mob;
+            }
+        }
+        return nearest;
+    }
+
+    /// <summary>
+    ///     distance between two points, in tiles (Pythagoras)
+    /// </summary>
+    private static double Distance(double x1, double y1, double x2, double y2)
+        => Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+    /// <summary>
+    ///     every projectile that touches a living mob damages it, once
+    /// </summary>
+    private void ProjectilesHit()
+    {
+        foreach (var projectile in _ents.OfType<Projectile>())
+        {
+            if (!projectile.IsAlive()) continue;          // already spent
+
+            foreach (var mob in _ents.OfType<Mob>())
+            {
+                if (!mob.IsAlive()) continue;             // don't waste a shot on a dead mob
+                if (!Touches(projectile, mob)) continue;
+
+                projectile.Hit(mob);
+                break;                                    // one projectile = one hit
+            }
+        }
+    }
+
+    /// <summary>
+    ///     removes every dead entity from the world
+    ///     a killed mob gives its gold value to the budget
+    /// </summary>
+    private void RemoveDeadEntities()
+    {
+        foreach (var ent in _ents.ToList())
+        {
+            if (ent.IsAlive()) continue;
+
+            _ents.Remove(ent);
+
+            if (ent is Mob mob)
+            {
+                Budget += mob.GoldValue();   // reward for the kill
+                _progress.Remove(mob);
+            }
+            else if (ent is Projectile projectile)
+            {
+                _projectilePos.Remove(projectile);
+            }
+            else if (ent is Tower tower)
+            {
+                _reload.Remove(tower);
+            }
+        }
     }
 
     /// <summary>
@@ -51,8 +356,14 @@ public class World(int startGold)
     {
         foreach (var ent in _ents.ToList())
         {
-            if (ent is not Mob) continue;
-            if (_nexus.IsAround(ent.Position)) _ents.Remove(ent);
+            if (ent is not Mob mob) continue;
+            if (!mob.IsAlive()) continue;   // already dead : RemoveDeadEntities gives its gold
+
+            if (_nexus.IsAround(mob.Position))
+            {
+                _ents.Remove(mob);
+                _progress.Remove(mob);
+            }
         }
-    }
+    } 
 }

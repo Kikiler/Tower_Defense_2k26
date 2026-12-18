@@ -5,14 +5,67 @@ using CommunityToolkit.Mvvm.Input;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
+using System;              // pour TimeSpan et EventArgs
+using Avalonia.Threading;  // pour DispatcherTimer
+using Tower_Defense.Models.World;
+using Tower_Defense.Models.Mobs;
+using System.Collections.ObjectModel;
+using Tower_Defense.Models.Projectiles;
 
 namespace Tower_Defense.ViewModels;
 
 public partial class GameViewModel : ViewModelBase
 {
+    //road to the nexus
+    private readonly World _world = new World(100, new Map(16, 8, [
+        new Position(8, 7),
+        new Position(8, 5),
+        new Position(4, 5),
+        new Position(4, 3),
+        new Position(9, 3),
+        new Position(9, 0),
+       
+    ]));
+    
+    
+    public GameViewModel()
+    {
+        var map = _world.Map;
+        for (int y = 0; y < map.Height; y++)
+        {
+            for (int x = 0; x < map.Width; x++)
+            {
+                if (map.IsPath(x, y))
+                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
+                else
+                    Tiles.Add(new TileViewModel(Brushes.Green, x, y));
+            }
+        }
+        
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _timer.Tick += OnTick;
+        WaveNumber = _world.CurrentWave;
+        _timer.Start();
+        _world.StartWaves(WaveLoader.Load(WaveLoader.DefaultPath));
+    }
+    //timer
+    private readonly DispatcherTimer _timer;
+    // Appelée automatiquement toutes les 100 ms
+    private void OnTick(object? sender, EventArgs e)
+    {
+        UpdateWorld(16);
+        Gold = _world.Budget;   
+        RefreshTowers();  
+        RefreshMobs(); 
+        RefreshProjectiles();
+    }
+
 
     [ObservableProperty] 
     public partial int Gold { get; set; } = 100;
+
+    [ObservableProperty] 
+    public partial int WaveNumber { get; set; }
 
     [ObservableProperty] 
     public partial bool IsShopOpen { get; set; }
@@ -28,21 +81,44 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>
     /// code pour le shop
     /// </summary>
-    public List<IBuyable> TowerTypes { get; } = new();
-
-    private void LoadTowerTypes()
+    public List<TowerFactory> TowerTypes { get; } = new()
     {
-        // Exemplaire « vitrine » : sert seulement à lire le nom et le prix.
-        TowerTypes.Add(new BaseTower(new Position(0, 0)));
+        new BaseTowerFactory(),      
+    };
+
+    
+
+    private IBuyable? _selectedTower;
+
+    [RelayCommand]
+    private void SelectTower(IBuyable item)
+    {
+        _selectedTower = item;   // selected item to place
+        IsShopOpen = false;      // close the shop to place item
     }
 
     [RelayCommand]
-    private void BuyTower(IBuyable item)
+    private void PlaceTower(TileViewModel tile)
     {
-        if (Gold < item.Price)
-            return; // pas assez d'or : on n'achète pas
+        if (_selectedTower is not TowerFactory factory) return;   // nothing to build selected
 
-        Gold -= item.Price;
+        if (!_world.Build(factory, tile.X, tile.Y)) return;       // refused by the world
+
+        Gold = _world.Budget;    // the world has taken the price
+        _selectedTower = null;
+    }
+
+    
+    private void RefreshTowers()
+    {
+        foreach (TileViewModel tile in Tiles)
+            tile.HasTower = _world.HasTowerAt(new Position(tile.X, tile.Y));
+    }
+
+    private void UpdateWorld(int elapsedMs)
+    {
+        _world.Update(elapsedMs);
+        
     }
 
 
@@ -50,41 +126,42 @@ public partial class GameViewModel : ViewModelBase
     /// code pour la map
     /// </summary>
     
-    // G = herbe (Grass), P = chemin (Path)
-    private readonly string[] _map =
-    {
-        "GGGGGGGGGGGGGGGG",
-        "GGGGGGGGGGGGGGGG",
-        "GGGGGGGPGGGGGGGG",
-        "GGGGGGGPGGGGGGGG",
-        "PPPPPPPPPPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-        "GGGGGGGGGPGGGGGG",
-    };
-
-    public int Columns => _map[0].Length;
-    
-    // TEMPORAIRE : le vrai prix viendra de la définition des tours.
     
 
-    public List<TileViewModel> Tiles { get; } = new();
+    public int Columns => _world.Map.Width;
+    // size of one tile in pixels : must match Width/Height of a tile in GameView.axaml
+    private const int TileSize = 16;
 
+    public ObservableCollection<MobViewModel> Mobs { get; } = new();
 
-    public GameViewModel()
+    private void RefreshMobs()
     {
-        foreach (string line in _map)
+        Mobs.Clear();
+        foreach (var e in _world.Entities)
         {
-            foreach (char letter in line)
+            if (e is Mob mob)
             {
-                if (letter == 'P')
-                    Tiles.Add(new TileViewModel(Brushes.SaddleBrown));
-                else
-                    Tiles.Add(new TileViewModel(Brushes.Green));
+                var (x, y) = _world.MobPosition(mob);
+                Mobs.Add(new MobViewModel(x * TileSize, y * TileSize));
             }
         }
-        LoadTowerTypes();
     }
+    public ObservableCollection<ProjectileViewModel> Projectiles { get; } = new();
+
+    private void RefreshProjectiles()
+    {
+        Projectiles.Clear();
+        foreach (var e in _world.Entities)
+        {
+            if (e is Projectile projectile)
+            {
+                var (x, y) = _world.ProjectilePosition(projectile);
+                Projectiles.Add(new ProjectileViewModel(x * TileSize, y * TileSize));
+            }
+        }
+    }
+    public List<TileViewModel> Tiles { get; } = new();
+    
     
     
 }

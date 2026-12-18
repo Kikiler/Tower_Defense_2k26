@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
-namespace Tower_Defense.Models.Balls;
+namespace Tower_Defense.Models.Projectiles;
 
-public abstract class Ball(Position pos, Vector v) : Entity(pos), IMovable
+public abstract class Projectile(Position pos, Vector v, int damage) : Entity(pos), IMovable
 {
     protected bool HasCollided = false;
+    protected int Damage = damage;
 
     public Vector Direction // unit vector in position per second
     {
@@ -21,6 +22,14 @@ public abstract class Ball(Position pos, Vector v) : Entity(pos), IMovable
     }
 
     public abstract bool CollidedWith(List<Entity> entities);
+    /// <summary>
+    ///     applies the damage of this projectile to what it hit, then the projectile is spent
+    /// </summary>
+    public void Hit(IDamageable target)
+    {
+        target.TakeDamage(Damage);
+        HasCollided = true;
+    }
 
     public abstract void Move(Position position);
     
