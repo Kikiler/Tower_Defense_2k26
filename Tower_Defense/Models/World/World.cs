@@ -359,6 +359,7 @@ public class World(int startGold, Map map)
 
             if (_nexus.IsAround(mob.Position))
             {
+                _nexus.TakeDamage(mob.Attack());
                 _ents.Remove(mob);
                 _progress.Remove(mob);
             }
