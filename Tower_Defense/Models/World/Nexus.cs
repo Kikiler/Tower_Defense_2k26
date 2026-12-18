@@ -7,7 +7,7 @@ using System;
 
 namespace Tower_Defense.Models.World;
 
-public class Nexus(Position pos) : Entity(pos)
+public class Nexus(Position pos) : Entity(pos), IDamageable
 {
     public int HpBar
     {
@@ -17,8 +17,11 @@ public class Nexus(Position pos) : Entity(pos)
 
     public override bool IsAlive() => 0 < HpBar;
 
-    
 
+    public void TakeDamage(int damage)
+    {
+        HpBar -= damage;
+    }
 
     public bool IsAround(Position pos)
     {
