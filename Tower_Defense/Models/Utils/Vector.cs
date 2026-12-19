@@ -4,26 +4,22 @@ namespace Tower_Defense.Models.Utils;
 
 public class Vector(double x, double y)
 {
-    public double X
-    {
-        get;
-        set;
-    } = x;
+    public double X { get; set; } = x;
 
-    public double Y
+    public double Y { get; set; } = y;
+
+    public double Norm()
     {
-        get;
-        set;
-    } = y;
-    public double Norm() => Math.Sqrt(Math.Pow(X, 2) + Math.Pow(Y, 2));
+        return Math.Sqrt(Math.Pow(X, 2) + Math.Pow(Y, 2));
+    }
 
     public static Vector Towards(Position startPosition, Position targetPosition)
     {
-        Vector toward = new Vector(Math.Abs(targetPosition.X - startPosition.X),
-            Math.Abs(targetPosition.Y - startPosition.Y));
+        var toward = new Vector(targetPosition.X - startPosition.X,
+            targetPosition.Y - startPosition.Y);
 
-        toward.X = toward.X / toward.Norm();
-        toward.Y = toward.Y / toward.Norm();
+        toward.X /= toward.Norm();
+        toward.Y /= toward.Norm();
         return toward;
     }
 
@@ -32,5 +28,3 @@ public class Vector(double x, double y)
         return new Vector(X, Y);
     }
 }
-
-    

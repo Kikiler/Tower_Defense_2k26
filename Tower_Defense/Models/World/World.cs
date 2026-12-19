@@ -12,12 +12,12 @@ namespace Tower_Defense.Models.World;
 
 public class World(int startGold, Map map)
 {
-    private const double MobSpeed = 2.0;
+    private const double MobSpeed = 1.0;
 
     private const double HitRadius = 0.5;
 
     // speed of the projectiles, in tiles per second
-    private const double ProjectileSpeed = 8.0;
+    private const double ProjectileSpeed = 12.0;
 
     // time a tower waits between two shots, in ms
     private const int FireDelayMs = 1000;
@@ -25,7 +25,7 @@ public class World(int startGold, Map map)
     private readonly List<Entity> _ents = [];
 
     // mob types that can be used in waves.json -> the factory that creates them on the spawn
-    private readonly Dictionary<string, AbstractMobFactory> _mobFactories = new()
+    private readonly Dictionary<string, MobFactory> _mobFactories = new()
     {
         ["base"] = new BaseMobFactory(map.Path[0])
     };
@@ -55,6 +55,7 @@ public class World(int startGold, Map map)
 
     public Map Map { get; } = map;
     public SpawnPoint SpawnPoint { get; } = new RegularSpawnPoint(map.Path[0]);
+    public TargetStategy? strategy { get; set; } = null;
 
     public List<Entity> Entities => [.. _ents];
 
@@ -111,6 +112,7 @@ public class World(int startGold, Map map)
     public void AddMob(Mob mob)
     {
         _ents.Add(mob);
+        if (mob is FastMob fm) _affected[mob] = [10, fm.SpeedingFactor];
         _progress[mob] = 0;
     }
 
@@ -252,13 +254,13 @@ public class World(int startGold, Map map)
             {
                 progress = _progress[mob] + s[1] * MobSpeed * elapsedMs / 1000.0;
                 s[0] -= elapsedMs / 1000;
-                if (s[0] <= 0)
-                {
-                    _affected.Remove(mob);
-                }
+                if (s[0] <= 0) _affected.Remove(mob);
             }
             else
+            {
                 progress = _progress[mob] + MobSpeed * elapsedMs / 1000.0;
+            }
+
             if (progress > last) progress = last; // stops on the nexus
             _progress[mob] = progress;
 
@@ -280,7 +282,7 @@ public class World(int startGold, Map map)
             _reload[tower] = reload;
             if (reload > 0) continue; // still reloading
 
-            tower.TargetAmong(_ents);
+            tower.TargetAmong(_ents, strategy);
             var projectile = tower.Shoot(); // null if no mob in range
             if (projectile is null) continue;
 
@@ -300,56 +302,8 @@ public class World(int startGold, Map map)
         foreach (var projectile in _projectilePos.Keys.ToList())
         {
             var (px, py) = _projectilePos[projectile];
-            var target = NearestMob(px, py);
-
-            if (target is null) // no mob left : the projectile is lost
-            {
-                _ents.Remove(projectile);
-                _projectilePos.Remove(projectile);
-                continue;
-            }
-
-            var (mx, my) = MobPosition(target);
-            var distance = Distance(px, py, mx, my);
-
-            if (distance <= step) // close enough : lands on the mob
-                _projectilePos[projectile] = (mx, my);
-            else // moves "step" tiles toward the mob
-                _projectilePos[projectile] = (px + (mx - px) / distance * step,
-                    py + (my - py) / distance * step);
+            _projectilePos[projectile] = (px + projectile.Direction.X * step, py + projectile.Direction.Y * step);
         }
-    }
-
-    /// <summary>
-    ///     the living mob closest to the point (x, y), or null if there is none
-    /// </summary>
-    private Mob? NearestMob(double x, double y)
-    {
-        Mob? nearest = null;
-        var best = double.MaxValue;
-
-        foreach (var mob in _ents.OfType<Mob>())
-        {
-            if (!mob.IsAlive()) continue;
-
-            var (mx, my) = MobPosition(mob);
-            var d = Distance(x, y, mx, my);
-            if (d < best)
-            {
-                best = d;
-                nearest = mob;
-            }
-        }
-
-        return nearest;
-    }
-
-    /// <summary>
-    ///     distance between two points, in tiles (Pythagoras)
-    /// </summary>
-    private static double Distance(double x1, double y1, double x2, double y2)
-    {
-        return Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
     }
 
     /// <summary>
@@ -414,6 +368,7 @@ public class World(int startGold, Map map)
             if (_nexus.IsAround(mob.Position))
             {
                 _nexus.TakeDamage(mob.Attack());
+                mob.TakeDamage(short.MaxValue);
                 _ents.Remove(mob);
                 _progress.Remove(mob);
             }

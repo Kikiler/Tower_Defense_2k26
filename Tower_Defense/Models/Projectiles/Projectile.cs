@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
 
@@ -30,6 +29,4 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
         target.TakeDamage(Damage);
         HasCollided = true;
     }
-
-    public abstract List<Position> AvailablePositions();
 }

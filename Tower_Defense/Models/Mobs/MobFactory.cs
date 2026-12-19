@@ -2,7 +2,7 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Mobs;
 
-public abstract class AbstractMobFactory(Position pos)
+public abstract class MobFactory(Position pos)
 {
     public Position Position
     {

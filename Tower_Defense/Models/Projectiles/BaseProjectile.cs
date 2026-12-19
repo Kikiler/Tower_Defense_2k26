@@ -10,13 +10,4 @@ public class BaseProjectile(Position pos, Vector v, int damage) : Projectile(pos
     {
         Position = position.Copy();
     }
-
-    public override List<Position> AvailablePositions()
-    {
-        var res = new List<Position>();
-        for (var i = 0; i < 10; i++)
-            res.Add(new Position(Position.X + Convert.ToInt32(i * Direction.X),
-                Position.Y + Convert.ToInt32(Direction.Y)));
-        return res;
-    }
 }

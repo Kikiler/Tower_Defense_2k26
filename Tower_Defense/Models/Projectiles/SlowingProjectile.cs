@@ -8,10 +8,4 @@ public class SlowingProjectile(Position pos, Vector v, int damage) : BaseProject
 {
     public double slowFactor = 0.9;
     public int SlowingTimerInSec { get; } = 1;
-
-    public override void Hit(IDamageable target)
-    {
-        base.Hit(target);
-        if (target is Mob mob) mob.Status = Status.Slowed;
-    }
 }
