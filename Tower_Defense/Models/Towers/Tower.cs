@@ -31,22 +31,29 @@ public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
 
     protected Mob? Target;
 
-    public virtual void TargetAmong(List<Entity> entities)
+    public virtual void TargetAmong(List<Entity> entities, TargetStategy? strategy)
     {
-        if (Target is not null && Target.IsAlive() && IsInRange(Target))
+        if (strategy is null)
         {
-            return;
-        }
-
-        Mob? best = null;
-        foreach (var e in entities)
-        {
-            if (e is Mob mob && IsInRange(mob) &&
-                (best is null || mob.Position.Distance(Position) < best.Position.Distance(Position)))
+            if (Target is not null && Target.IsAlive() && IsInRange(Target))
             {
-                best = mob;
+                return;
             }
+
+            Mob? best = null;
+            foreach (var e in entities)
+            {
+                if (e is Mob mob && IsInRange(mob) &&
+                    (best is null || mob.Position.Distance(Position) < best.Position.Distance(Position)))
+                {
+                    best = mob;
+                }
+            }
+            Target = best;
         }
-        Target = best;
+        else
+        {
+            Target = strategy.Targeting(entities)[0];
+        }
     }
 }
