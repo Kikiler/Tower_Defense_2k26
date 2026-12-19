@@ -16,7 +16,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel(IScoreStore scores)
     {
         _scores = scores;
-        CurrentPage = new GameViewModel(ShowGameOver, ShowGame);
+        CurrentPage = new MenuViewModel(_scores.Load(), ShowGame);   // the game opens on the menu
     }
 
     private void ShowGame() => CurrentPage = new GameViewModel(ShowGameOver, ShowGame);
