@@ -41,9 +41,13 @@ public partial class GameViewModel : ViewModelBase
     // called once when the game ends : (result, score)
     private readonly Action<GameResult, int> _onGameOver;
 
-    public GameViewModel(Action<GameResult, int> onGameOver)
+    // called when the player wants a new game
+    private readonly Action _onRestart;
+
+    public GameViewModel(Action<GameResult, int> onGameOver, Action onRestart)
     {
         _onGameOver = onGameOver;
+        _onRestart = onRestart;
 
         var map = _world.Map;
         for (var y = 0; y < map.Height; y++)
@@ -67,6 +71,8 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] public partial int WaveNumber { get; set; }
 
     [ObservableProperty] public partial bool IsShopOpen { get; set; }
+
+    [ObservableProperty] public partial bool IsMenuOpen { get; set; }
 
 
     /// <summary>
@@ -104,6 +110,30 @@ public partial class GameViewModel : ViewModelBase
     private void ToggleShop()
     {
         IsShopOpen = !IsShopOpen;
+    }
+
+
+    /// <summary>opens or closes the menu, the game is paused while it is open</summary>
+    [RelayCommand]
+    private void ToggleMenu()
+    {
+        IsMenuOpen = !IsMenuOpen;
+        if (IsMenuOpen) _timer.Stop();
+        else _timer.Start();
+    }
+
+    [RelayCommand]
+    private void Restart()
+    {
+        _timer.Stop();   // otherwise this game would keep running behind the new one
+        _onRestart();
+    }
+
+    [RelayCommand]
+    private void StopGame()
+    {
+        _timer.Stop();
+        _onGameOver(GameResult.Stopped, _world.Score);
     }
 
 
