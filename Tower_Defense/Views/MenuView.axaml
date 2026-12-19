@@ -1,5 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tower_Defense.ViewModels"
+             x:DataType="vm:MenuViewModel"
              x:Class="Tower_Defense.Views.MenuView">
 
     <StackPanel HorizontalAlignment="Center"
@@ -7,6 +9,7 @@
                 Spacing="20">
 
         <Button Content="Start Game"
+                Command="{Binding StartGameCommand}"
                 HorizontalAlignment="Center" />
 
         <TextBlock Text="Best score"

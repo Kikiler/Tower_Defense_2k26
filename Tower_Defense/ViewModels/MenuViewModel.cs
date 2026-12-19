@@ -1,5 +1,13 @@
+using System;
+using CommunityToolkit.Mvvm.Input;
+
 namespace Tower_Defense.ViewModels;
 
-public class MenuViewModel : ViewModelBase
+/// <summary>
+///     main menu of the game
+/// </summary>
+public partial class MenuViewModel(Action onStart) : ViewModelBase
 {
+    [RelayCommand]
+    private void StartGame() => onStart();
 }
