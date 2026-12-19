@@ -74,7 +74,10 @@ public class World(int startGold, Map map)
         _reload.Remove(tower);
     }
     
-    public bool HasTowerAt(Position pos) => _structs.Any(struc => struc is Tower && struc.Position == pos);
+    /// <summary>the tower on this tile, or null if there is none</summary>
+    public Tower? TowerAt(Position pos) => _structs.OfType<Tower>().FirstOrDefault(tower => tower.Position == pos);
+
+    public bool HasTowerAt(Position pos) => TowerAt(pos) is not null;
 
 
     /// <summary>
