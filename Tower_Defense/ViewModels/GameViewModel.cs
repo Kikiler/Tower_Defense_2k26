@@ -129,7 +129,11 @@ public partial class GameViewModel : ViewModelBase
     private void RefreshTowers()
     {
         foreach (var tile in Tiles)
-            tile.HasTower = _world.HasTowerAt(new Position(tile.X, tile.Y));
+        {
+            var tower = _world.TowerAt(new Position(tile.X, tile.Y));
+            tile.HasTower = tower is not null;
+            tile.TowerColor = tower?.Color;
+        }
     }
 
     private void UpdateWorld(int elapsedMs)

@@ -33,7 +33,7 @@
                                 <Panel Width="16" Height="16">
                                     <Rectangle Fill="{Binding Color}" Stroke="Black" />
                                     <Polygon Points="8,2 14,14 2,14"
-                                            Fill="Red"
+                                            Fill="{Binding TowerColor}"
                                             IsVisible="{Binding HasTower}" />
                                 </Panel>
                             </Button>
