@@ -1,203 +1,64 @@
-# Tower Defense 2k26 — Rapport d'Architecture et de Conception
+# Tower Defense 2k26
 
-## 1. Introduction et mise en contexte
+Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
 
-Ce projet est un jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec le framework graphique **Avalonia UI (12.1.4)** et **CommunityToolkit.Mvvm (8.4.2)**, suivant l'architecture **MVVM (Model-View-ViewModel)**.
-
-Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin prédéfini sur une carte (`Map`). Pour cela, il dispose d'un budget initial en or lui permettant de construire et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+> Pour l'analyse architecturale, les diagrammes UML, les design patterns et les principes SOLID, consultez [rapport.md](rapport.md).
 
 ---
 
-## 2. Fonctionnalité supplémentaire choisie : Persistance des scores
+## Comment jouer
 
-En plus du cœur du jeu (gestion des vagues via `config/waves.json`, tours, projectiles, stratégies de ciblage), le projet intègre un système complet de **persistance des scores et d'historique des parties** :
-
-- **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost`) représentent le résultat d'une partie terminée.
-- **Abstraction et stockage** : L'interface `IScoreStore` définit le contrat de lecture (`Load()`) et d'écriture (`Add(ScoreEntry)`). L'implémentation `JsonScoreStore` sérialise les scores au format JSON dans `scores.json` (à la racine de la solution), avec gestion des cas limites (fichier absent ou JSON corrompu).
-- **Intégration MVVM** : `MainViewModel` reçoit un `IScoreStore` par injection de dépendances. À la fin d'une partie (`ShowGameOver`), le score est enregistré via `_scores.Add(entry)`, puis rechargé au retour sur le menu principal (`MenuViewModel`) pour afficher l'historique des parties.
+- **Objectif** : Empêchez les vagues d'ennemis (`Mob`) d'atteindre votre **Nexus** (situé à la fin du chemin).
+  - **Défaite** : Le Nexus est détruit (`IsLost`).
+  - **Victoire** : Toutes les vagues configurées dans `Tower_Defense/config/waves.json` ont été vaincues et le Nexus est toujours en vie (`IsWon`).
+- **Économie et tours** :
+  - Vous démarrez avec un budget en or (`Budget`).
+  - Sélectionnez un type de tour dans l'interface puis cliquez sur une case valide de la carte pour la construire (`World.Build`) : elle doit être **à l'intérieur de la carte**, **hors du chemin** des ennemis, **libre** (pas déjà occupée par une tour) et vous devez avoir assez d'or.
+  - Trois types de tours sont disponibles :
+    - **BaseTower** : tour standard à dégâts directs.
+    - **AOETower** : tour infligeant des dégâts de zone (*Area of Effect*).
+    - **SlowingTower** : tour ralentissant les ennemis touchés.
+  - Vous pouvez **vendre** une tour existante (`World.Sell`) pour récupérer de l'or.
+- **Scores** : À la fin de chaque partie (victoire ou défaite), votre score est automatiquement sauvegardé dans `scores.json` et consultable depuis le menu principal.
 
 ---
 
-## 3. Diagramme de classes
+## Prérequis et dépendances
 
-```mermaid
-classDiagram
-    class Entity {
-        <<abstract>>
-        +Position Position
-    }
-    class Structure {
-        <<abstract>>
-    }
-    class Mob {
-        <<abstract>>
-    }
-    class Tower {
-        <<abstract>>
-    }
-    class Projectile {
-        <<abstract>>
-    }
+- **SDK requis** : [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (voir `global.json`, version `10.0.0`).
+- **Dépendances NuGet** (restaurées automatiquement lors du build) :
+  - `Avalonia` (`12.1.4`), `Avalonia.Desktop` (`12.1.4`), `Avalonia.Themes.Fluent` (`12.1.4`), `Avalonia.Fonts.Inter` (`12.1.4`)
+  - `CommunityToolkit.Mvvm` (`8.4.2`)
 
-    Entity <|-- Structure
-    Entity <|-- Mob
-    Entity <|-- Projectile
-    Structure <|-- Tower
-    Structure <|-- Nexus
-    Structure <|-- SpawnPoint
+---
 
-    Tower <|-- BaseTower
-    Tower <|-- AOETower
-    Tower <|-- SlowingTower
+## Lancer le jeu en pratique
 
-    Mob <|-- BaseMob
-    Mob <|-- FastMob
-    Mob <|-- ToughMob
+Depuis la racine du dépôt (`Tower_Defense/`) :
 
-    class TowerFactory {
-        <<abstract>>
-        +string Name
-        +int Price
-        +Create(Position pos) Tower
-    }
-    TowerFactory <|-- BaseTowerFactory
-    TowerFactory <|-- AOETowerFactory
-    TowerFactory <|-- SlowingTowerFactory
+```bash
+# 1. Restaurer les dépendances NuGet
+dotnet restore
 
-    class MobFactory {
-        <<abstract>>
-        +Position Position
-        +Spawn() Mob
-    }
-    MobFactory <|-- BaseMobFactory
-    MobFactory <|-- ToughMobFactory
+# 2. Compiler la solution
+dotnet build
 
-    class TargetStategy {
-        <<abstract>>
-        #Position _from
-        +Targeting(List~Entity~ ents) List~Mob?~
-    }
-    TargetStategy <|-- CloserFirst
-    TargetStategy <|-- WeakerFirst
+# 3. Lancer le jeu
+dotnet run --project Tower_Defense
+```
 
-    class IScoreStore {
-        <<interface>>
-        +Load() IReadOnlyList~ScoreEntry~
-        +Add(ScoreEntry entry) void
-    }
-    IScoreStore <|.. JsonScoreStore
+Pour exécuter les tests unitaires (`ModelTests`) :
 
-    class World {
-        +int Budget
-        +int Score
-        +bool IsWon
-        +bool IsLost
-        +Build(TowerFactory factory, int x, int y) bool
-        +Sell(Tower tower) void
-        +Update(int elapsedMs) void
-    }
-
-    World --> TowerFactory : uses
-    World --> MobFactory : uses
-    World --> TargetStategy : uses
-    MainViewModel --> IScoreStore : depends on
+```bash
+dotnet test
 ```
 
 ---
 
-## 4. Diagramme de séquences (Construction d'une tour et fin de partie)
+## IDEs compatibles
 
-```mermaid
-sequenceDiagram
-    actor Joueur
-    participant GameVM as GameViewModel
-    participant World as World
-    participant Factory as TowerFactory
-    participant MainVM as MainViewModel
-    participant Store as IScoreStore
+Vous pouvez ouvrir la solution `Tower_Defense.sln` et lancer le projet avec :
 
-    Joueur->>GameVM: Clique sur une case (x, y) avec une tour sélectionnée
-    GameVM->>World: Build(factory, x, y)
-    World->>World: Vérifie Map.IsInside, !IsPath, !HasTowerAt, Budget >= Price
-    World->>Factory: Create(pos)
-    Factory-->>World: Nouvelle instance de Tower
-    World->>World: Budget -= factory.Price & _structs.Add(tower)
-    World-->>GameVM: true
-
-    Note over Joueur,Store: Plus tard, en fin de partie (Victoire ou Défaite)
-    GameVM->>MainVM: ShowGameOver(ScoreEntry)
-    MainVM->>Store: Add(entry)
-    Store-->>MainVM: Sauvegarde dans scores.json
-    MainVM->>MainVM: Affiche GameOverViewModel
-```
-
----
-
-## 5. Diagramme d'activité (Boucle de mise à jour `World.Update`)
-
-```mermaid
-flowchart TD
-    A([Début World.Update elapsedMs]) --> B{Vague en cours ?}
-    B -- Oui --> C[Décrémenter _spawnCountdownMs]
-    C --> D{Countdown <= 0 ?}
-    D -- Oui --> E[Instancier Mob via MobFactory et AddMob]
-    D -- Non --> F[Mettre à jour positions des Mobs]
-    E --> F
-    B -- Non --> F
-    F --> G[Vérifier collision Mobs / Nexus]
-    G --> H[Pour chaque Tower : décrémenter reload]
-    H --> I{Tour prête et cible trouvée via TargetStategy ?}
-    I -- Oui --> J[Créer Projectile et réinitialiser reload]
-    I -- Non --> K[Déplacer les Projectiles]
-    J --> K
-    K --> L{Projectile touche sa cible ?}
-    L -- Oui --> M[Appliquer dégâts / effet AOE ou Slow]
-    L -- Non --> N[Vérifier IsWon / IsLost]
-    M --> N
-    N --> O([Fin Update])
-```
-
----
-
-## 6. Design Patterns utilisés
-
-### 6.1. Factory Method / Abstract Factory (`TowerFactory`, `MobFactory`, `ProjectileFactory`)
-- **Problème résolu** : `World` doit pouvoir construire différents types de tours (`BaseTower`, `AOETower`, `SlowingTower`) et faire apparaître différents types d'ennemis (`BaseMob`, `ToughMob`) sans être couplé à leurs constructeurs concrets ni contenir de longs blocs `switch` / `if-else`.
-- **Justification** : `World.Build(TowerFactory factory, int x, int y)` délègue entièrement l'instanciation à `factory.Create(pos)` et récupère le prix via `factory.Price`. De même, les vagues utilisent un dictionnaire `_mobFactories` associant un identifiant texte (issu de `waves.json`) à une `MobFactory`.
-
-### 6.2. Strategy (`TargetStategy`, `CloserFirst`, `WeakerFirst`)
-- **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
-- **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution.
-
----
-
-## 7. Principes SOLID appliqués
-
-### 7.1. Open/Closed Principle (OCP)
-Les entités du jeu (`Tower`, `Mob`, `TargetStategy`) sont **ouvertes à l'extension mais fermées à la modification**. Par exemple, `World.Build(TowerFactory, int, int)` n'a jamais besoin d'être modifié lorsqu'on ajoute un nouveau type de tour : il manipule uniquement l'abstraction `TowerFactory`.
-
-### 7.2. Dependency Inversion Principle (DIP)
-`MainViewModel` ne dépend pas de l'implémentation concrète `JsonScoreStore`, mais de l'interface `IScoreStore` injectée via son constructeur `MainViewModel(IScoreStore scores)`. Cela permet de remplacer facilement le mécanisme de stockage (base de données, mémoire pour les tests unitaires dans `MenuScoresTest`) sans toucher au ViewModel.
-
-### 7.3. Interface Segregation Principle (ISP)
-Les capacités des entités sont découpées en petites interfaces spécialisées dans `Models/Entities/` (`IDamageable`, `IMovable`, `IBuyable`, `IValuable`) plutôt qu'une interface unique imposant des méthodes inutiles aux classes qui n'en ont pas besoin.
-
----
-
-## 8. Démonstration de l'extensibilité
-
-### Ajouter un nouveau type de tour (ex. `SniperTower`)
-1. Créer `SniperTower` dans `Models/Towers/` héritant de `Tower` avec ses statistiques (portée élevée, cadence lente, gros dégâts).
-2. Créer `SniperTowerFactory` héritant de `TowerFactory`, définissant `Name`, `Price` et `Create(Position pos) => new SniperTower(pos)`.
-3. Exposer `new SniperTowerFactory()` dans `GameViewModel` pour qu'elle apparaisse dans la boutique. Aucune modification de `World.Build` n'est requise.
-
-### Ajouter un nouveau type d'ennemi (ex. `BossMob`)
-1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
-2. Créer `BossMobFactory` héritant de `MobFactory` avec `Spawn() => new BossMob(Position)`.
-3. Enregistrer `["boss"] = new BossMobFactory(map.Path[0])` dans `_mobFactories` de `World.cs` et référencer `"boss"` dans `config/waves.json`.
-
----
-
-## 9. Conclusion
-
-L'architecture du projet **Tower Defense 2k26** repose sur une séparation claire des responsabilités grâce au pattern **MVVM**, une forte modularité assurée par les design patterns **Factory** et **Strategy**, et le respect des principes **SOLID** (OCP, DIP, ISP). L'ajout de la persistance des scores via `IScoreStore` illustre concrètement cette maintenabilité, tout en offrant un socle solide et facilement extensible pour de futures fonctionnalités (nouvelles tours, nouveaux ennemis, nouvelles cartes).
+- **JetBrains Rider** *(recommandé, la solution contient d'ailleurs une configuration `.DotSettings.user`)* : ouvrir `Tower_Defense.sln` puis cliquer sur **Run** sur le projet `Tower_Defense`.
+- **Visual Studio** (Windows / Mac) : ouvrir `Tower_Defense.sln`, définir `Tower_Defense` comme projet de démarrage et appuyer sur **F5**.
+- **Visual Studio Code** : ouvrir le dossier du projet avec l'extension **C# Dev Kit** installée, puis lancer via le panneau *Run and Debug* ou le terminal intégré (`dotnet run --project Tower_Defense`).
