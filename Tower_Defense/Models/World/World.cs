@@ -55,6 +55,7 @@ public class World(int startGold, Map map)
 
     public Map Map { get; } = map;
     public SpawnPoint SpawnPoint { get; } = new RegularSpawnPoint(map.Path[0]);
+    public TargetStategy? strategy { get; set; } = null;
 
     public List<Entity> Entities => [.. _ents];
 
@@ -264,7 +265,7 @@ public class World(int startGold, Map map)
             _reload[tower] = reload;
             if (reload > 0) continue; // still reloading
 
-            tower.TargetAmong(_ents, null);
+            tower.TargetAmong(_ents, strategy);
             var projectile = tower.Shoot(); // null if no mob in range
             if (projectile is null) continue;
 
