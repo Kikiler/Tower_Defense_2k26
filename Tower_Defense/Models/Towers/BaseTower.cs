@@ -14,6 +14,12 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
     public override int Range { get; } = 5;
     private int _damage = 25;
     private  readonly ProjectileFactory _projectileFactory = new BaseProjectileFactory();   // le type de projectile de cette tour
+
+
+    public override void TakeDamage(int damage)
+    {
+        HpBar -= damage;
+    }
     
     public override Projectile? Shoot()
     {
