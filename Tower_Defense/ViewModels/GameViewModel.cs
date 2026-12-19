@@ -39,13 +39,13 @@ public partial class GameViewModel : ViewModelBase
 
     private IBuyable? _selectedTower;
 
-    // called once when the game ends : (result, score)
-    private readonly Action<GameResult, int> _onGameOver;
+    // called once when the game ends
+    private readonly Action<ScoreEntry> _onGameOver;
 
     // called when the player wants a new game
     private readonly Action _onRestart;
 
-    public GameViewModel(Action<GameResult, int> onGameOver, Action onRestart)
+    public GameViewModel(Action<ScoreEntry> onGameOver, Action onRestart)
     {
         _onGameOver = onGameOver;
         _onRestart = onRestart;
@@ -99,11 +99,14 @@ public partial class GameViewModel : ViewModelBase
         RefreshMobs();
         RefreshProjectiles();
 
-        if (_world.IsWon || _world.IsLost)
-        {
-            _timer.Stop();   // the world is frozen
-            _onGameOver(_world.IsWon ? GameResult.Won : GameResult.Lost, _world.Score);
-        }
+        if (_world.IsWon) EndGame(GameResult.Won);
+        else if (_world.IsLost) EndGame(GameResult.Lost);
+    }
+
+    private void EndGame(GameResult result)
+    {
+        _timer.Stop();   // the world is frozen
+        _onGameOver(new ScoreEntry(_world.Score, result, _world.CurrentWave, DateTime.Now));
     }
 
 
@@ -133,8 +136,7 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void StopGame()
     {
-        _timer.Stop();
-        _onGameOver(GameResult.Stopped, _world.Score);
+        EndGame(GameResult.Stopped);
     }
 
 

@@ -7,8 +7,15 @@ public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial ViewModelBase CurrentPage { get; set; }
 
-    public MainViewModel()
+    private readonly IScoreStore _scores;
+
+    public MainViewModel() : this(new JsonScoreStore(JsonScoreStore.DefaultPath))
     {
+    }
+
+    public MainViewModel(IScoreStore scores)
+    {
+        _scores = scores;
         CurrentPage = new GameViewModel(ShowGameOver, ShowGame);
     }
 
@@ -16,6 +23,9 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowMenu() => CurrentPage = new MenuViewModel(ShowGame);
 
-    private void ShowGameOver(GameResult result, int score)
-        => CurrentPage = new GameOverViewModel(result, score, ShowGame, ShowMenu);
+    private void ShowGameOver(ScoreEntry entry)
+    {
+        _scores.Add(entry);
+        CurrentPage = new GameOverViewModel(entry.Result, entry.Score, ShowGame, ShowMenu);
+    }
 }
