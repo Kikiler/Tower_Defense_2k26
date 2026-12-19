@@ -33,7 +33,7 @@
                                 <Panel Width="16" Height="16">
                                     <Rectangle Fill="{Binding Color}" Stroke="Black" />
                                     <Polygon Points="8,2 14,14 2,14"
-                                            Fill="Red"
+                                            Fill="{Binding TowerColor}"
                                             IsVisible="{Binding HasTower}" />
                                 </Panel>
                             </Button>
@@ -131,12 +131,15 @@
     </Border>
 
 
-    <Button Content="Shop"
-                        Command="{Binding ToggleShopCommand}"
-                        Grid.Column="3"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Margin="10" />
+    <StackPanel Grid.Column="2"
+                Orientation="Horizontal"
+                Spacing="10"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="10">
+        <Button Content="Shop" Command="{Binding ToggleShopCommand}" />
+        <Button Content="Menu" Command="{Binding ToggleMenuCommand}" />
+    </StackPanel>
 
 
 
@@ -148,6 +151,42 @@
         <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="20" />
         <TextBlock Text="{Binding WaveNumber, StringFormat='Vague : {0}'}" FontSize="20" />
     </StackPanel>
+
+    <!-- menu, drawn over everything : it also blocks the clicks on the map -->
+    <Border Grid.ColumnSpan="3"
+            IsVisible="{Binding IsMenuOpen}"
+            Background="#CC000000">
+
+        <StackPanel Width="200"
+                    Spacing="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <TextBlock Text="Menu"
+                       FontSize="24"
+                       Foreground="White"
+                       HorizontalAlignment="Center" />
+
+            <Button Content="Reprendre"
+                    Command="{Binding ToggleMenuCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+            <Button Content="Recommencer"
+                    Command="{Binding RestartCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+            <Button Content="Arrêter la partie"
+                    Command="{Binding StopGameCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+        </StackPanel>
+    </Border>
     
 </Grid>
 

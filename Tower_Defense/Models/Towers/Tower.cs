@@ -8,6 +8,9 @@ namespace Tower_Defense.Models.Towers;
 
 public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
 {
+    /// <summary>color name of the tower, plain text so the model does not depend on the interface</summary>
+    public abstract string Color { get; }
+
     public int Level { get; private set; } = 1;
     public bool CanUpgrade => Level < 3;
     protected int Invested = price; 

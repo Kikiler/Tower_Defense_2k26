@@ -65,6 +65,18 @@ public class World(int startGold, Map map)
 
     public int CurrentWave { get; set; }
 
+    /// <summary>damage dealt to the mobs since the beginning of the game</summary>
+    public int Score { get; private set; }
+
+    /// <summary>defeat : the nexus is destroyed</summary>
+    public bool IsLost => !_nexus.IsAlive();
+
+    /// <summary>victory : every wave has spawned, no mob is left and the nexus is still alive</summary>
+    public bool IsWon => !IsLost
+                         && _waves is not null
+                         && _waveIndex >= _waves.Waves.Count
+                         && !_ents.OfType<Mob>().Any();
+
     public void Sell(Tower tower)
     {
         Budget += tower.GoldValue();
@@ -219,7 +231,12 @@ public class World(int startGold, Map map)
         TowersShoot(elapsedMs);
         MoveProjectiles(elapsedMs);
         MoveProjectiles(elapsedMs);
+
+        // health lost by the mobs = damage dealt, even if a projectile hits several mobs
+        var hpBefore = MobsHp();
         ProjectilesHit();
+        Score += hpBefore - MobsHp();
+
         NexusKillOnTouch();
         NexusKillOnTouch();
         RemoveDeadEntities();

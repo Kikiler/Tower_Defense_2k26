@@ -12,6 +12,10 @@ public partial class TileViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool HasTower { get; set; }  
 
+    // color of the triangle, null when there is no tower
+    [ObservableProperty]
+    public partial string? TowerColor { get; set; }
+
     public TileViewModel(IBrush color, int x, int y)
     {
         Color = color;
