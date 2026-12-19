@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Projectiles;
+using Tower_Defense.Models.Scores;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 using Tower_Defense.Models.World;
@@ -38,8 +39,17 @@ public partial class GameViewModel : ViewModelBase
 
     private IBuyable? _selectedTower;
 
-    public GameViewModel()
+    // called once when the game ends
+    private readonly Action<ScoreEntry> _onGameOver;
+
+    // called when the player wants a new game
+    private readonly Action _onRestart;
+
+    public GameViewModel(Action<ScoreEntry> onGameOver, Action onRestart)
     {
+        _onGameOver = onGameOver;
+        _onRestart = onRestart;
+
         var map = _world.Map;
         for (var y = 0; y < map.Height; y++)
         for (var x = 0; x < map.Width; x++)
@@ -63,6 +73,8 @@ public partial class GameViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool IsShopOpen { get; set; }
 
+    [ObservableProperty] public partial bool IsMenuOpen { get; set; }
+
 
     /// <summary>
     ///     code pour le shop
@@ -82,9 +94,19 @@ public partial class GameViewModel : ViewModelBase
     {
         UpdateWorld(16);
         Gold = _world.Budget;
+        WaveNumber = _world.CurrentWave;
         RefreshTowers();
         RefreshMobs();
         RefreshProjectiles();
+
+        if (_world.IsWon) EndGame(GameResult.Won);
+        else if (_world.IsLost) EndGame(GameResult.Lost);
+    }
+
+    private void EndGame(GameResult result)
+    {
+        _timer.Stop();   // the world is frozen
+        _onGameOver(new ScoreEntry(_world.Score, result, _world.CurrentWave, DateTime.Now));
     }
 
 
@@ -92,6 +114,29 @@ public partial class GameViewModel : ViewModelBase
     private void ToggleShop()
     {
         IsShopOpen = !IsShopOpen;
+    }
+
+
+    /// <summary>opens or closes the menu, the game is paused while it is open</summary>
+    [RelayCommand]
+    private void ToggleMenu()
+    {
+        IsMenuOpen = !IsMenuOpen;
+        if (IsMenuOpen) _timer.Stop();
+        else _timer.Start();
+    }
+
+    [RelayCommand]
+    private void Restart()
+    {
+        _timer.Stop();   // otherwise this game would keep running behind the new one
+        _onRestart();
+    }
+
+    [RelayCommand]
+    private void StopGame()
+    {
+        EndGame(GameResult.Stopped);
     }
 
 
@@ -117,7 +162,11 @@ public partial class GameViewModel : ViewModelBase
     private void RefreshTowers()
     {
         foreach (var tile in Tiles)
-            tile.HasTower = _world.HasTowerAt(new Position(tile.X, tile.Y));
+        {
+            var tower = _world.TowerAt(new Position(tile.X, tile.Y));
+            tile.HasTower = tower is not null;
+            tile.TowerColor = tower?.Color;
+        }
     }
 
     private void UpdateWorld(int elapsedMs)
