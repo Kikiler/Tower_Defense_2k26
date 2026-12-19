@@ -55,6 +55,15 @@ public class World(int startGold, Map map)
 
     public int CurrentWave { get; set; } = 0;
 
+    /// <summary>defeat : the nexus is destroyed</summary>
+    public bool IsLost => !_nexus.IsAlive();
+
+    /// <summary>victory : every wave has spawned, no mob is left and the nexus is still alive</summary>
+    public bool IsWon => !IsLost
+                         && _waves is not null
+                         && _waveIndex >= _waves.Waves.Count
+                         && !_ents.OfType<Mob>().Any();
+
     public void Sell(Tower tower)
     {
         Budget += tower.GoldValue();
