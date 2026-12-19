@@ -1,21 +1,25 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tower_Defense.ViewModels"
+             x:DataType="vm:GameOverViewModel"
              x:Class="Tower_Defense.Views.GameOverView">
 
     <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Spacing="20">
 
-        <!-- Résultat : sera relié au ViewModel plus tard -->
-        <TextBlock Text="Gagné !"
+        <TextBlock Text="{Binding Title}"
                    FontSize="40"
                    FontWeight="Bold"
                    HorizontalAlignment="Center" />
 
-        <!-- Score : sera relié au ViewModel plus tard -->
-        <TextBlock Text="Score : 0"
+        <TextBlock Text="{Binding Score, StringFormat='Score : {0}'}"
                    FontSize="24"
                    HorizontalAlignment="Center" />
+
+        <Button Content="Rejouer"
+                Command="{Binding ReplayCommand}"
+                HorizontalAlignment="Center" />
 
     </StackPanel>
 
