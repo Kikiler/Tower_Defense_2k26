@@ -10,6 +10,8 @@ public class BaseTower(Position pos, int price) : Tower(pos, price)
 
     protected int Damage = 25;
 
+    public override string Color => "Red";
+
     public override int Range { get; } = 5;
 
     public override int UpgradeCost => 20 * Level;
