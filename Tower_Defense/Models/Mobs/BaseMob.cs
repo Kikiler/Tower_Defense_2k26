@@ -34,16 +34,6 @@ public class BaseMob(Position position) : Mob(position), IMovable
         Position = position;
     }
 
-    public List<Position> AvailablePositions()
-    {
-        var res = new List<Position>();
-        res.Add(new Position(Position.X + 1, Position.Y));
-        res.Add(new Position(Position.X, Position.Y + 1));
-        res.Add(new Position(Position.X - 1, Position.Y));
-        res.Add(new Position(Position.X + 1, Position.Y + 1));
-        res.Add(new Position(Position.X - 1, Position.Y + 1));
-        return res;
-    }
 
     public override int Attack() => 25;
 }
