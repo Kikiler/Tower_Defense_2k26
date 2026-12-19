@@ -38,10 +38,10 @@ public partial class GameViewModel : ViewModelBase
 
     private IBuyable? _selectedTower;
 
-    // called once when the game ends : (won, score)
-    private readonly Action<bool, int> _onGameOver;
+    // called once when the game ends : (result, score)
+    private readonly Action<GameResult, int> _onGameOver;
 
-    public GameViewModel(Action<bool, int> onGameOver)
+    public GameViewModel(Action<GameResult, int> onGameOver)
     {
         _onGameOver = onGameOver;
 
@@ -95,7 +95,7 @@ public partial class GameViewModel : ViewModelBase
         if (_world.IsWon || _world.IsLost)
         {
             _timer.Stop();   // the world is frozen
-            _onGameOver(_world.IsWon, _world.Score);
+            _onGameOver(_world.IsWon ? GameResult.Won : GameResult.Lost, _world.Score);
         }
     }
 
