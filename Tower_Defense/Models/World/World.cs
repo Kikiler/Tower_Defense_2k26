@@ -55,6 +55,9 @@ public class World(int startGold, Map map)
 
     public int CurrentWave { get; set; } = 0;
 
+    /// <summary>gold earned by killing mobs, never goes down when the player buys something</summary>
+    public int Score { get; private set; }
+
     /// <summary>defeat : the nexus is destroyed</summary>
     public bool IsLost => !_nexus.IsAlive();
 
@@ -346,6 +349,7 @@ public class World(int startGold, Map map)
             if (ent is Mob mob)
             {
                 Budget += mob.GoldValue();   // reward for the kill
+                Score += mob.GoldValue();
                 _progress.Remove(mob);
             }
             else if (ent is Projectile projectile)
