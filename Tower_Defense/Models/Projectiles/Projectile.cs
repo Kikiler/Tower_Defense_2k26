@@ -30,6 +30,4 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
         target.TakeDamage(Damage);
         HasCollided = true;
     }
-
-    public abstract List<Position> AvailablePositions();
 }
