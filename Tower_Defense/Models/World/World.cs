@@ -55,7 +55,7 @@ public class World(int startGold, Map map)
 
     public int CurrentWave { get; set; } = 0;
 
-    /// <summary>gold earned by killing mobs, never goes down when the player buys something</summary>
+    /// <summary>damage dealt to the mobs since the beginning of the game</summary>
     public int Score { get; private set; }
 
     /// <summary>defeat : the nexus is destroyed</summary>
@@ -214,7 +214,12 @@ public class World(int startGold, Map map)
         TowersShoot(elapsedMs);
         MoveProjectiles(elapsedMs);
         MoveProjectiles(elapsedMs);
+
+        // health lost by the mobs = damage dealt, even if a projectile hits several mobs
+        var hpBefore = MobsHp();
         ProjectilesHit();
+        Score += hpBefore - MobsHp();
+
         NexusKillOnTouch();
         NexusKillOnTouch();
         RemoveDeadEntities();
@@ -317,6 +322,12 @@ public class World(int startGold, Map map)
     /// </summary>
     private static double Distance(double x1, double y1, double x2, double y2)
         => Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+
+    /// <summary>
+    ///     total health of the mobs on the map
+    /// </summary>
+    private int MobsHp() => _ents.OfType<Mob>().Sum(mob => mob.HpBar);
+
     /// <summary>
     ///     every projectile that touches a living mob damages it, once
     /// </summary>
@@ -352,7 +363,6 @@ public class World(int startGold, Map map)
             if (ent is Mob mob)
             {
                 Budget += mob.GoldValue();   // reward for the kill
-                Score += mob.GoldValue();
                 _progress.Remove(mob);
             }
             else if (ent is Projectile projectile)
