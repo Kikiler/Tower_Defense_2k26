@@ -1,29 +1,28 @@
-using System.Collections.Generic;
 using Tower_Defense.Models.Projectiles;
-using Tower_Defense.Models.Entities;
-using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Towers;
 
-
 public class BaseTower(Position pos, int price) : Tower(pos, price)
 {
-    
+    protected ProjectileFactory
+        ProjectileFactory = new BaseProjectileFactory(); // le type de projectile de cette tour
+
+    protected int Damage = 25;
+
     public override int Range { get; } = 5;
-    private int _damage = 25;
-    private  readonly ProjectileFactory _projectileFactory = new BaseProjectileFactory();   // le type de projectile de cette tour
-    
+
+    public override int UpgradeCost => 20 * Level;
+
     public override Projectile? Shoot()
     {
         if (Target is not null)
-            return _projectileFactory.Create(Position, Target.Position, _damage);
+            return ProjectileFactory.Create(Position, Target.Position, Damage);
         return null;
     }
 
-    public override int UpgradeCost => 20 * Level;
-    protected override void OnUpgrade() => _damage += 10;
-
-    
-
+    protected override void OnUpgrade()
+    {
+        Damage += 10;
+    }
 }
