@@ -11,10 +11,8 @@ namespace Tower_Defense.Models.Scores;
 /// </summary>
 public class JsonScoreStore(string path) : IScoreStore
 {
-    /// <summary>scores.json, in the data folder of the user (not in the project)</summary>
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
-        "Tower_Defense", "scores.json");
+    /// <summary>scores.json, in the folder of the project (ignored by git)</summary>
+    public static string DefaultPath => Path.Combine(ProjectFolder(), "scores.json");
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
@@ -31,6 +29,19 @@ public class JsonScoreStore(string path) : IScoreStore
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         File.WriteAllText(path, JsonSerializer.Serialize(scores, Options));
+    }
+
+    /// <summary>
+    ///     the folder of Tower_Defense.sln, found by going up from the program (bin/Debug/net10.0)
+    ///     without a project around it, the folder of the program itself
+    /// </summary>
+    private static string ProjectFolder()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+            if (File.Exists(Path.Combine(folder.FullName, "Tower_Defense.sln")))
+                return folder.FullName;
+
+        return AppContext.BaseDirectory;
     }
 
     private List<ScoreEntry> Read()

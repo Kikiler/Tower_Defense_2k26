@@ -42,6 +42,13 @@ internal class JsonScoreStoreTest
     }
 
     [Test]
+    public void defaultFileIsInTheProjectFolder()
+    {
+        var folder = Path.GetDirectoryName(JsonScoreStore.DefaultPath)!;
+        Assert.That(File.Exists(Path.Combine(folder, "Tower_Defense.sln")));
+    }
+
+    [Test]
     public void damagedFileDoesNotCrash()
     {
         Directory.CreateDirectory(_folder);
