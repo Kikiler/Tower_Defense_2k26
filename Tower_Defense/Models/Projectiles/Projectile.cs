@@ -9,12 +9,6 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
     protected int Damage = damage;
     protected bool HasCollided;
 
-    public Vector Direction // unit vector in position per second
-    {
-        get => new(field.X, field.Y);
-        set => value = new Vector(field.X, field.Y);
-    } = new(v.X, v.Y);
-
     public abstract void Move(Position position);
 
     public override bool IsAlive()
