@@ -13,10 +13,4 @@ public abstract class Entity(Position position)
     
 
     public abstract bool IsAlive();
-
-
-
-
-
-
 }

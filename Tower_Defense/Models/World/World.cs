@@ -13,6 +13,7 @@ namespace Tower_Defense.Models.World;
 public class World(int startGold, Map map)
 {
     private readonly List<Entity> _ents = [];
+    private readonly List<Structure> _structs = [];
     private readonly Dictionary<Mob, double> _progress = new();
     private const double MobSpeed = 2.0;
     
@@ -48,6 +49,8 @@ public class World(int startGold, Map map)
 
     public List<Entity> Entities => [.. _ents];
 
+    public List<Structure> Structures => [.. _structs];
+
     public int Budget { get; set; } = startGold;
 
     public int CurrentWave { get; set; } = 0;
@@ -55,11 +58,11 @@ public class World(int startGold, Map map)
     public void Sell(Tower tower)
     {
         Budget += tower.GoldValue();
-        _ents.Remove(tower);
+        _structs.Remove(tower);
         _reload.Remove(tower);
     }
     
-    public bool HasTowerAt(Position pos) => _ents.Any(e => e is Tower && e.Position == pos);
+    public bool HasTowerAt(Position pos) => _structs.Any(struc => struc is Tower && struc.Position == pos);
 
 
     /// <summary>
@@ -77,7 +80,7 @@ public class World(int startGold, Map map)
         if (Budget < factory.Price) return false;
 
         Budget -= factory.Price;
-        _ents.Add(factory.Create(pos));   // World ne sait pas QUELLE tour c'est
+        _structs.Add(factory.Create(pos));   // World ne sait pas QUELLE tour c'est
         return true;
     }
     public void AddMob(Mob mob)
@@ -224,7 +227,7 @@ public class World(int startGold, Map map)
     /// </summary>
     private void TowersShoot(int elapsedMs)
     {
-        foreach (var tower in _ents.OfType<Tower>().ToList())
+        foreach (var tower in _structs.OfType<Tower>().ToList())
         {
             // count down the time before the next shot, without going under 0
             var reload = Math.Max(0, _reload.GetValueOrDefault(tower) - elapsedMs);
@@ -340,17 +343,11 @@ public class World(int startGold, Map map)
             {
                 _projectilePos.Remove(projectile);
             }
-            else if (ent is Tower tower)
-            {
-                _reload.Remove(tower);
-            }
         }
     }
 
     /// <summary>
     ///     removes an entity who touched the nexus
-    ///     this method CHANGES ENTITIES so be careful to NOT give a copy of the list of entities in the world
-    ///     this method expects to get the real list containing all the entities of the world
     /// </summary>
     public void NexusKillOnTouch()
     {
@@ -361,6 +358,7 @@ public class World(int startGold, Map map)
 
             if (_nexus.IsAround(mob.Position))
             {
+                _nexus.TakeDamage(mob.Attack());
                 _ents.Remove(mob);
                 _progress.Remove(mob);
             }
