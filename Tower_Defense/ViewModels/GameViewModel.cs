@@ -87,6 +87,7 @@ public partial class GameViewModel : ViewModelBase
     {
         UpdateWorld(16);
         Gold = _world.Budget;
+        WaveNumber = _world.CurrentWave;
         RefreshTowers();
         RefreshMobs();
         RefreshProjectiles();
