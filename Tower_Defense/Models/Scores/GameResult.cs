@@ -1,4 +1,4 @@
-namespace Tower_Defense.ViewModels;
+namespace Tower_Defense.Models.Scores;
 
 /// <summary>
 ///     how a game ended

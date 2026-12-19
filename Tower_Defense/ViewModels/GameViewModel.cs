@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Projectiles;
+using Tower_Defense.Models.Scores;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 using Tower_Defense.Models.World;

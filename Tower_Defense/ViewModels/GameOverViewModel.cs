@@ -1,5 +1,6 @@
 using System;
 using CommunityToolkit.Mvvm.Input;
+using Tower_Defense.Models.Scores;
 
 namespace Tower_Defense.ViewModels;
 

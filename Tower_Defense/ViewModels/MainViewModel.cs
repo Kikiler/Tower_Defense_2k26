@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Tower_Defense.Models.Scores;
 
 namespace Tower_Defense.ViewModels;
 
