@@ -8,6 +8,6 @@ public class SlowingTower : BaseTower
     public SlowingTower(Position pos, int price) : base(pos, price)
     {
         Damage = 15;
-        ProjectileFactory = new AoeProjectileFactory();
+        ProjectileFactory = new SlowingProjectileFactory();
     }
 }
