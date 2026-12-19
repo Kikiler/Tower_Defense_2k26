@@ -13,4 +13,6 @@ public abstract class Mob(Position position) : Entity(position), IDamageable,IVa
     public abstract int GoldValue();
 
     public abstract int Attack();
+
+    public abstract bool IsAlive();
 }

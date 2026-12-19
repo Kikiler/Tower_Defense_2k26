@@ -16,7 +16,7 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
 
     } = new Vector(v.X, v.Y);
 
-    public override bool IsAlive()
+    public virtual bool IsAlive()
     {
         return !HasCollided;
     }

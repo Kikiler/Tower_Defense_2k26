@@ -19,7 +19,7 @@ public abstract class SpawnPoint(Position pos) : Entity(pos)
     }
     
     
-    public override bool IsAlive() => 0 < TimeBeforeWaveEnds;
+    public virtual bool IsAlive() => 0 < TimeBeforeWaveEnds;
 
     public abstract void Initialize();
 
