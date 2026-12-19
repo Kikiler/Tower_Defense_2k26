@@ -16,6 +16,49 @@
         { "mobType": "base", "count": 8, "intervalMs": 1000 },
         { "mobType": "base", "count": 6, "intervalMs": 500 }
       ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 5, "intervalMs": 1500 },
+        { "mobType": "tough", "count": 5, "intervalMs": 1500 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 8, "intervalMs": 1200 },
+        { "mobType": "tough", "count": 3, "intervalMs": 1200 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "tough", "count": 8, "intervalMs": 1000 },
+        { "mobType": "fast", "count": 6, "intervalMs": 500 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "tough", "count": 8, "intervalMs": 1000 },
+        { "mobType": "fast", "count": 6, "intervalMs": 500 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 5, "intervalMs": 1500 },
+        { "mobType": "tough", "count": 5, "intervalMs": 1500 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 8, "intervalMs": 1200 },
+        { "mobType": "fast", "count": 3, "intervalMs": 1200 }
+      ]
+    },
+    {
+      "groups": [
+        { "mobType": "base", "count": 8, "intervalMs": 1000 },
+        { "mobType": "fast", "count": 6, "intervalMs": 500 }
+      ]
     }
+    
   ]
 }
