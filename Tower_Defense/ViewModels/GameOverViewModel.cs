@@ -4,9 +4,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace Tower_Defense.ViewModels;
 
 /// <summary>
-///     what the game over page shows : the result, the score and a button to play again
+///     what the game over page shows : the result, the score and buttons to play again or go to the menu
 /// </summary>
-public partial class GameOverViewModel(GameResult result, int score, Action onReplay) : ViewModelBase
+public partial class GameOverViewModel(GameResult result, int score, Action onReplay, Action onMenu) : ViewModelBase
 {
     public string Title { get; } = result switch
     {
@@ -18,4 +18,7 @@ public partial class GameOverViewModel(GameResult result, int score, Action onRe
 
     [RelayCommand]
     private void Replay() => onReplay();
+
+    [RelayCommand]
+    private void OpenMenu() => onMenu();
 }

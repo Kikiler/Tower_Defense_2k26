@@ -21,6 +21,10 @@
                 Command="{Binding ReplayCommand}"
                 HorizontalAlignment="Center" />
 
+        <Button Content="Menu principal"
+                Command="{Binding OpenMenuCommand}"
+                HorizontalAlignment="Center" />
+
     </StackPanel>
 
 </UserControl>

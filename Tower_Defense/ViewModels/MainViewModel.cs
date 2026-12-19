@@ -13,6 +13,8 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowGame() => CurrentPage = new GameViewModel(ShowGameOver, ShowGame);
 
+    private void ShowMenu() => CurrentPage = new MenuViewModel(ShowGame);
+
     private void ShowGameOver(GameResult result, int score)
-        => CurrentPage = new GameOverViewModel(result, score, ShowGame);
+        => CurrentPage = new GameOverViewModel(result, score, ShowGame, ShowMenu);
 }
