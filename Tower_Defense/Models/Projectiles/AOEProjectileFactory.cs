@@ -7,6 +7,6 @@ public sealed class AoeProjectileFactory : ProjectileFactory
 {
     public override Projectile Create(Position start, Position target, int damage)
     {
-        throw new NotImplementedException();
+        return new AoeProjectile(start, Vector.Towards(start, target), damage);
     }
 }
