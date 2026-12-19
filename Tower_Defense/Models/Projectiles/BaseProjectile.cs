@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Tower_Defense.Models.Entities;
-using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Projectiles;
@@ -16,28 +14,9 @@ public class BaseProjectile(Position pos, Vector v, int damage) : Projectile(pos
     public override List<Position> AvailablePositions()
     {
         var res = new List<Position>();
-        for (int i = 0; i < 10; i++)
-        {
-            res.Add(new Position(Position.X + Convert.ToInt32(i*Direction.X), Position.Y + Convert.ToInt32(Direction.Y)));
-        }
+        for (var i = 0; i < 10; i++)
+            res.Add(new Position(Position.X + Convert.ToInt32(i * Direction.X),
+                Position.Y + Convert.ToInt32(Direction.Y)));
         return res;
     }
-
-    public override bool CollidedWith(List<Entity> entities)
-    {
-        foreach (var entity in entities)
-        {
-            if (entity is Mob mob && mob.Position.Equals(Position))
-            {
-                mob.TakeDamage(Damage);
-                HasCollided = true;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    
-    
 }

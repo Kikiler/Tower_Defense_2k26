@@ -6,33 +6,30 @@ namespace Tower_Defense.Models.Projectiles;
 
 public abstract class Projectile(Position pos, Vector v, int damage) : Entity(pos), IMovable
 {
-    protected bool HasCollided = false;
     protected int Damage = damage;
+    protected bool HasCollided;
 
     public Vector Direction // unit vector in position per second
     {
-        get => new Vector(field.X, field.Y);
+        get => new(field.X, field.Y);
         set => value = new Vector(field.X, field.Y);
+    } = new(v.X, v.Y);
 
-    } = new Vector(v.X, v.Y);
+    public abstract void Move(Position position);
 
     public override bool IsAlive()
     {
         return !HasCollided;
     }
 
-    public abstract bool CollidedWith(List<Entity> entities);
     /// <summary>
     ///     applies the damage of this projectile to what it hit, then the projectile is spent
     /// </summary>
-    public void Hit(IDamageable target)
+    public virtual void Hit(IDamageable target)
     {
         target.TakeDamage(Damage);
         HasCollided = true;
     }
 
-    public abstract void Move(Position position);
-    
     public abstract List<Position> AvailablePositions();
-
 }
