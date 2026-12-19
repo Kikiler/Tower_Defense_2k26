@@ -1,0 +1,203 @@
+# Tower Defense 2k26 — Rapport d'Architecture et de Conception
+
+## 1. Introduction et mise en contexte
+
+Ce projet est un jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec le framework graphique **Avalonia UI (12.1.4)** et **CommunityToolkit.Mvvm (8.4.2)**, suivant l'architecture **MVVM (Model-View-ViewModel)**.
+
+Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin prédéfini sur une carte (`Map`). Pour cela, il dispose d'un budget initial en or lui permettant de construire et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+
+---
+
+## 2. Fonctionnalité supplémentaire choisie : Persistance des scores
+
+En plus du cœur du jeu (gestion des vagues via `config/waves.json`, tours, projectiles, stratégies de ciblage), le projet intègre un système complet de **persistance des scores et d'historique des parties** :
+
+- **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost`) représentent le résultat d'une partie terminée.
+- **Abstraction et stockage** : L'interface `IScoreStore` définit le contrat de lecture (`Load()`) et d'écriture (`Add(ScoreEntry)`). L'implémentation `JsonScoreStore` sérialise les scores au format JSON dans `scores.json` (à la racine de la solution), avec gestion des cas limites (fichier absent ou JSON corrompu).
+- **Intégration MVVM** : `MainViewModel` reçoit un `IScoreStore` par injection de dépendances. À la fin d'une partie (`ShowGameOver`), le score est enregistré via `_scores.Add(entry)`, puis rechargé au retour sur le menu principal (`MenuViewModel`) pour afficher l'historique des parties.
+
+---
+
+## 3. Diagramme de classes
+
+```mermaid
+classDiagram
+    class Entity {
+        <<abstract>>
+        +Position Position
+    }
+    class Structure {
+        <<abstract>>
+    }
+    class Mob {
+        <<abstract>>
+    }
+    class Tower {
+        <<abstract>>
+    }
+    class Projectile {
+        <<abstract>>
+    }
+
+    Entity <|-- Structure
+    Entity <|-- Mob
+    Entity <|-- Projectile
+    Structure <|-- Tower
+    Structure <|-- Nexus
+    Structure <|-- SpawnPoint
+
+    Tower <|-- BaseTower
+    Tower <|-- AOETower
+    Tower <|-- SlowingTower
+
+    Mob <|-- BaseMob
+    Mob <|-- FastMob
+    Mob <|-- ToughMob
+
+    class TowerFactory {
+        <<abstract>>
+        +string Name
+        +int Price
+        +Create(Position pos) Tower
+    }
+    TowerFactory <|-- BaseTowerFactory
+    TowerFactory <|-- AOETowerFactory
+    TowerFactory <|-- SlowingTowerFactory
+
+    class MobFactory {
+        <<abstract>>
+        +Position Position
+        +Spawn() Mob
+    }
+    MobFactory <|-- BaseMobFactory
+    MobFactory <|-- ToughMobFactory
+
+    class TargetStategy {
+        <<abstract>>
+        #Position _from
+        +Targeting(List~Entity~ ents) List~Mob?~
+    }
+    TargetStategy <|-- CloserFirst
+    TargetStategy <|-- WeakerFirst
+
+    class IScoreStore {
+        <<interface>>
+        +Load() IReadOnlyList~ScoreEntry~
+        +Add(ScoreEntry entry) void
+    }
+    IScoreStore <|.. JsonScoreStore
+
+    class World {
+        +int Budget
+        +int Score
+        +bool IsWon
+        +bool IsLost
+        +Build(TowerFactory factory, int x, int y) bool
+        +Sell(Tower tower) void
+        +Update(int elapsedMs) void
+    }
+
+    World --> TowerFactory : uses
+    World --> MobFactory : uses
+    World --> TargetStategy : uses
+    MainViewModel --> IScoreStore : depends on
+```
+
+---
+
+## 4. Diagramme de séquences (Construction d'une tour et fin de partie)
+
+```mermaid
+sequenceDiagram
+    actor Joueur
+    participant GameVM as GameViewModel
+    participant World as World
+    participant Factory as TowerFactory
+    participant MainVM as MainViewModel
+    participant Store as IScoreStore
+
+    Joueur->>GameVM: Clique sur une case (x, y) avec une tour sélectionnée
+    GameVM->>World: Build(factory, x, y)
+    World->>World: Vérifie Map.IsInside, !IsPath, !HasTowerAt, Budget >= Price
+    World->>Factory: Create(pos)
+    Factory-->>World: Nouvelle instance de Tower
+    World->>World: Budget -= factory.Price & _structs.Add(tower)
+    World-->>GameVM: true
+
+    Note over Joueur,Store: Plus tard, en fin de partie (Victoire ou Défaite)
+    GameVM->>MainVM: ShowGameOver(ScoreEntry)
+    MainVM->>Store: Add(entry)
+    Store-->>MainVM: Sauvegarde dans scores.json
+    MainVM->>MainVM: Affiche GameOverViewModel
+```
+
+---
+
+## 5. Diagramme d'activité (Boucle de mise à jour `World.Update`)
+
+```mermaid
+flowchart TD
+    A([Début World.Update elapsedMs]) --> B{Vague en cours ?}
+    B -- Oui --> C[Décrémenter _spawnCountdownMs]
+    C --> D{Countdown <= 0 ?}
+    D -- Oui --> E[Instancier Mob via MobFactory et AddMob]
+    D -- Non --> F[Mettre à jour positions des Mobs]
+    E --> F
+    B -- Non --> F
+    F --> G[Vérifier collision Mobs / Nexus]
+    G --> H[Pour chaque Tower : décrémenter reload]
+    H --> I{Tour prête et cible trouvée via TargetStategy ?}
+    I -- Oui --> J[Créer Projectile et réinitialiser reload]
+    I -- Non --> K[Déplacer les Projectiles]
+    J --> K
+    K --> L{Projectile touche sa cible ?}
+    L -- Oui --> M[Appliquer dégâts / effet AOE ou Slow]
+    L -- Non --> N[Vérifier IsWon / IsLost]
+    M --> N
+    N --> O([Fin Update])
+```
+
+---
+
+## 6. Design Patterns utilisés
+
+### 6.1. Factory Method / Abstract Factory (`TowerFactory`, `MobFactory`, `ProjectileFactory`)
+- **Problème résolu** : `World` doit pouvoir construire différents types de tours (`BaseTower`, `AOETower`, `SlowingTower`) et faire apparaître différents types d'ennemis (`BaseMob`, `ToughMob`) sans être couplé à leurs constructeurs concrets ni contenir de longs blocs `switch` / `if-else`.
+- **Justification** : `World.Build(TowerFactory factory, int x, int y)` délègue entièrement l'instanciation à `factory.Create(pos)` et récupère le prix via `factory.Price`. De même, les vagues utilisent un dictionnaire `_mobFactories` associant un identifiant texte (issu de `waves.json`) à une `MobFactory`.
+
+### 6.2. Strategy (`TargetStategy`, `CloserFirst`, `WeakerFirst`)
+- **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
+- **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution.
+
+---
+
+## 7. Principes SOLID appliqués
+
+### 7.1. Open/Closed Principle (OCP)
+Les entités du jeu (`Tower`, `Mob`, `TargetStategy`) sont **ouvertes à l'extension mais fermées à la modification**. Par exemple, `World.Build(TowerFactory, int, int)` n'a jamais besoin d'être modifié lorsqu'on ajoute un nouveau type de tour : il manipule uniquement l'abstraction `TowerFactory`.
+
+### 7.2. Dependency Inversion Principle (DIP)
+`MainViewModel` ne dépend pas de l'implémentation concrète `JsonScoreStore`, mais de l'interface `IScoreStore` injectée via son constructeur `MainViewModel(IScoreStore scores)`. Cela permet de remplacer facilement le mécanisme de stockage (base de données, mémoire pour les tests unitaires dans `MenuScoresTest`) sans toucher au ViewModel.
+
+### 7.3. Interface Segregation Principle (ISP)
+Les capacités des entités sont découpées en petites interfaces spécialisées dans `Models/Entities/` (`IDamageable`, `IMovable`, `IBuyable`, `IValuable`) plutôt qu'une interface unique imposant des méthodes inutiles aux classes qui n'en ont pas besoin.
+
+---
+
+## 8. Démonstration de l'extensibilité
+
+### Ajouter un nouveau type de tour (ex. `SniperTower`)
+1. Créer `SniperTower` dans `Models/Towers/` héritant de `Tower` avec ses statistiques (portée élevée, cadence lente, gros dégâts).
+2. Créer `SniperTowerFactory` héritant de `TowerFactory`, définissant `Name`, `Price` et `Create(Position pos) => new SniperTower(pos)`.
+3. Exposer `new SniperTowerFactory()` dans `GameViewModel` pour qu'elle apparaisse dans la boutique. Aucune modification de `World.Build` n'est requise.
+
+### Ajouter un nouveau type d'ennemi (ex. `BossMob`)
+1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
+2. Créer `BossMobFactory` héritant de `MobFactory` avec `Spawn() => new BossMob(Position)`.
+3. Enregistrer `["boss"] = new BossMobFactory(map.Path[0])` dans `_mobFactories` de `World.cs` et référencer `"boss"` dans `config/waves.json`.
+
+---
+
+## 9. Conclusion
+
+L'architecture du projet **Tower Defense 2k26** repose sur une séparation claire des responsabilités grâce au pattern **MVVM**, une forte modularité assurée par les design patterns **Factory** et **Strategy**, et le respect des principes **SOLID** (OCP, DIP, ISP). L'ajout de la persistance des scores via `IScoreStore` illustre concrètement cette maintenabilité, tout en offrant un socle solide et facilement extensible pour de futures fonctionnalités (nouvelles tours, nouveaux ennemis, nouvelles cartes).

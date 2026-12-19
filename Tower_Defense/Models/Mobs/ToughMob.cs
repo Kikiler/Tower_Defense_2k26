@@ -11,4 +11,8 @@ public class ToughMob(Position position) : BaseMob(position)
 
 
     } = 400;
+
+    public override int GoldValue() => 300;
+
+    public override int Attack() => 50;
 }
