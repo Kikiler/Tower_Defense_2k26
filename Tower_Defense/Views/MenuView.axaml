@@ -12,16 +12,16 @@
                 Command="{Binding StartGameCommand}"
                 HorizontalAlignment="Center" />
 
-        <TextBlock Text="Best score"
+        <TextBlock Text="{Binding BestScore, StringFormat='Best score : {0}'}"
                    FontSize="18"
                    HorizontalAlignment="Center" />
                    
-        <TextBlock Text="Last score"
+        <TextBlock Text="{Binding LastScore, StringFormat='Last score : {0}'}"
                    FontSize="18"
                    HorizontalAlignment="Center" />
 
-        <!-- Liste des scores : ItemsSource sera relié au ViewModel plus tard -->
-        <ItemsControl />
+        <!-- the best games -->
+        <ItemsControl ItemsSource="{Binding TopScores}" HorizontalAlignment="Center" />
 
     </StackPanel>
 

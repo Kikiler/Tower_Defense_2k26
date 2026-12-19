@@ -21,7 +21,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowGame() => CurrentPage = new GameViewModel(ShowGameOver, ShowGame);
 
-    private void ShowMenu() => CurrentPage = new MenuViewModel(ShowGame);
+    private void ShowMenu() => CurrentPage = new MenuViewModel(_scores.Load(), ShowGame);
 
     private void ShowGameOver(ScoreEntry entry)
     {
