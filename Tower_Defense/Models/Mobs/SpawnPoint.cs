@@ -6,7 +6,7 @@ namespace Tower_Defense.Models.Mobs;
 
 public abstract class SpawnPoint(Position pos) : Entity(pos)
 {
-    protected List<AbstractMobFactory> Factories;
+    protected List<MobFactory> Factories;
 
     public abstract int SpawnRate
     {
