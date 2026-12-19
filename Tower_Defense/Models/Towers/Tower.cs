@@ -6,7 +6,7 @@ using Tower_Defense.Models.Mobs;
 
 namespace Tower_Defense.Models.Towers;
 
-public abstract class Tower(Position pos, int price) : Entity(pos), IValuable
+public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
 {
     public int Level { get; private set; } = 1;
     public bool CanUpgrade => Level < 3;
@@ -24,11 +24,8 @@ public abstract class Tower(Position pos, int price) : Entity(pos), IValuable
     
 
     public abstract int Range { get;}
-    public abstract int HpBar { get; set; }        
 
     public abstract Projectile? Shoot();
-
-    public override bool IsAlive() => 0 < HpBar;
     
     protected bool IsInRange(Entity otherEntity) => otherEntity.Position.Distance(Position) < Range;
 
