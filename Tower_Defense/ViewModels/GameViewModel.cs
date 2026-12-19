@@ -69,7 +69,8 @@ public partial class GameViewModel : ViewModelBase
     /// </summary>
     public List<TowerFactory> TowerTypes { get; } = new()
     {
-        new BaseTowerFactory()
+        new BaseTowerFactory(),
+        new AoeTowerFactory(),
     };
 
     public int Columns => _world.Map.Width;
