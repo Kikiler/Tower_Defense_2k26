@@ -1,0 +1,14 @@
+using Tower_Defense.Models.Utils;
+
+namespace Tower_Defense.Models.Mobs;
+
+public class ToughMob(Position position) : BaseMob(position)
+{
+    public override int HpBar
+    {
+        get;
+        protected set => field = 0 <= value ? value : 0;
+
+
+    } = 400;
+}
