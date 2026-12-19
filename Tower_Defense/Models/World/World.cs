@@ -25,7 +25,7 @@ public class World(int startGold, Map map)
     private readonly List<Entity> _ents = [];
 
     // mob types that can be used in waves.json -> the factory that creates them on the spawn
-    private readonly Dictionary<string, AbstractMobFactory> _mobFactories = new()
+    private readonly Dictionary<string, MobFactory> _mobFactories = new()
     {
         ["base"] = new BaseMobFactory(map.Path[0])
     };
