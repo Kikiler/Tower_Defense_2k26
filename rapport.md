@@ -323,9 +323,9 @@ flowchart TD
 
 ## 6. Design Patterns utilisés
 
-### 6.1. Factory Method / Abstract Factory (`TowerFactory`, `MobFactory`, `ProjectileFactory`)
-- **Problème résolu** : `World` doit pouvoir construire différents types de tours (`BaseTower`, `AOETower`, `SlowingTower`) et faire apparaître différents types d'ennemis (`BaseMob`, `ToughMob`) sans être couplé à leurs constructeurs concrets ni contenir de longs blocs `switch` / `if-else`.
-- **Justification** : `World.Build(TowerFactory factory, int x, int y)` délègue entièrement l'instanciation à `factory.Create(pos)` et récupère le prix via `factory.Price`. De même, les vagues utilisent un dictionnaire `_mobFactories` associant un identifiant texte (issu de `waves.json`) à une `MobFactory`.
+### 6.1. Factory Method (`TowerFactory`, `MobFactory`, `ProjectileFactory`)
+- **Problème résolu** : `World` doit pouvoir construire différents types de tours (`BaseTower`, `AoeTower`, `SlowingTower`) et faire apparaître différents types d'ennemis (`BaseMob`, `FastMob`, `ToughMob`) sans être couplé à leurs constructeurs concrets ni contenir de longs blocs `switch` / `if-else`.
+- **Justification** : `World.Build(TowerFactory factory, int x, int y)` délègue entièrement l'instanciation à `factory.Create(pos)` et récupère le prix via `factory.Price`. De même, les vagues retrouvent la `MobFactory` d'un ennemi grâce à son nom dans `waves.json`. Les fabriques disponibles sont regroupées dans une seule classe, `Catalog`.
 
 ### 6.2. Strategy (`TargetStategy`, `CloserFirst`, `WeakerFirst`)
 - **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
