@@ -340,7 +340,12 @@ flowchart TD
 ## 7. Principes SOLID appliqués
 
 ### 7.1. Open/Closed Principle (OCP)
-Les entités du jeu (`Tower`, `Mob`, `TargetStategy`) sont **ouvertes à l'extension mais fermées à la modification**. Par exemple, `World.Build(TowerFactory, int, int)` n'a jamais besoin d'être modifié lorsqu'on ajoute un nouveau type de tour : il manipule uniquement l'abstraction `TowerFactory`.
+Le jeu est **ouvert à l'extension mais fermé à la modification**. `World` manipule uniquement des abstractions et ne teste jamais le type concret d'une tour, d'un ennemi ou d'un projectile :
+- une tour est créée par sa `TowerFactory`, et définit ses dégâts, sa portée et son délai de tir ;
+- un ennemi définit ses points de vie, sa vitesse (`Speed`), son or et ses dégâts ;
+- un projectile applique lui-même son effet (`Hit`), et l'effet décide de ce qu'il change sur l'ennemi.
+
+Un nouveau type demande donc de nouvelles classes et **une seule ligne** d'inscription dans `Catalog`.
 
 ### 7.2. Dependency Inversion Principle (DIP)
 `MainViewModel` ne dépend pas de l'implémentation concrète `JsonScoreStore`, mais de l'interface `IScoreStore` injectée via son constructeur `MainViewModel(IScoreStore scores)`. Cela permet de remplacer facilement le mécanisme de stockage (base de données, mémoire pour les tests unitaires dans `MenuScoresTest`) sans toucher au ViewModel.
