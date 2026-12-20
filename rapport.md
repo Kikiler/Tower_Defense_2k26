@@ -4,7 +4,7 @@
 
 Ce projet est un jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec le framework graphique **Avalonia UI (12.1.4)** et **CommunityToolkit.Mvvm (8.4.2)**, suivant l'architecture **MVVM (Model-View-ViewModel)**.
 
-Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin prédéfini sur une carte (`Map`). Pour cela, il dispose d'un budget initial en or lui permettant de construire, d'améliorer et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin sur une carte (`Map`), chargée depuis `config/map.json`. Pour cela, il dispose d'un budget initial en or lui permettant de construire, d'améliorer et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
 
 ---
 
@@ -224,6 +224,9 @@ Les capacités des entités sont découpées en petites interfaces spécialisée
 1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
 2. Créer `BossMobFactory` héritant de `MobFactory` avec `Spawn() => new BossMob(Position)`.
 3. Enregistrer `["boss"] = new BossMobFactory(map.Path[0])` dans `_mobFactories` de `World.cs` et référencer `"boss"` dans `config/waves.json`.
+
+### Ajouter une nouvelle carte
+Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la carte (`width`, `height`) et les coins du chemin (`corners`). `MapLoader` lit le fichier et `Map` relie les coins case par case. Le premier coin est le point d'apparition des ennemis, le dernier est le Nexus. Une carte incorrecte (coin hors de la carte, coins en diagonale, chemin absent) est refusée avec un message d'erreur.
 
 ### Ajouter un nouveau sort (ex. `PoisonSpell`)
 1. Créer une classe dans `Models/Spells/` héritant de `Spell`, avec son `Name`, son `CooldownMs` et son effet dans `Affect(Mob mob)`.
