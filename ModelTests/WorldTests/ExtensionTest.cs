@@ -104,4 +104,10 @@ internal class ExtensionTest
         Assert.That(mob.HpBar, Is.EqualTo(2000 - 3 * 10));
         Assert.That(world.Score, Is.EqualTo(3 * 10));
     }
+
+    [Test]
+    public void aNewMobKnowsItsMaximumHealthToo()
+    {
+        Assert.That(new BossMob(new Position(0, 0)).MaxHp, Is.EqualTo(2000));
+    }
 }
