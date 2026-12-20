@@ -28,4 +28,11 @@ public static class Catalog
             ["tough"] = spawn => new ToughMobFactory(spawn),
             ["fast"] = spawn => new FastMobFactory(spawn)
         };
+
+    /// <summary>the targets the player can choose, for the position of the tower</summary>
+    public static IReadOnlyList<Func<Position, TargetStategy>> Strategies { get; } =
+    [
+        tower => new CloserFirst(tower),
+        tower => new WeakerFirst(tower)
+    ];
 }

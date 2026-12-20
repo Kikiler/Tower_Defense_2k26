@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using Tower_Defense.Models.Towers;
-using Tower_Defense.Models.Utils;
 using Tower_Defense.Models.World;
 
 namespace Tower_Defense.ViewModels;
@@ -12,16 +11,11 @@ namespace Tower_Defense.ViewModels;
 /// </summary>
 public partial class TowerPanelViewModel(Tower tower, World world, Action onClose) : ViewModelBase
 {
-    // the strategies the player can choose, created for the position of the tower
-    private static readonly List<Func<Position, TargetStategy>> Strategies =
-    [
-        pos => new CloserFirst(pos),
-        pos => new WeakerFirst(pos)
-    ];
-
-    // place of the current strategy of the tower in the list
-    private int _strategyIndex = Strategies.FindIndex(create =>
-        create(tower.Position).GetType() == tower.Strategy.GetType());
+    // place of the current strategy of the tower in the catalog
+    private int _strategyIndex = Catalog.Strategies
+        .Select(create => create(tower.Position).GetType())
+        .ToList()
+        .IndexOf(tower.Strategy.GetType());
 
     public string Color => tower.Color;
     public string Title => $"Tour niveau {tower.Level}";
@@ -51,8 +45,8 @@ public partial class TowerPanelViewModel(Tower tower, World world, Action onClos
     [RelayCommand]
     private void ChangeStrategy()
     {
-        _strategyIndex = (_strategyIndex + 1) % Strategies.Count;
-        tower.Strategy = Strategies[_strategyIndex](tower.Position);
+        _strategyIndex = (_strategyIndex + 1) % Catalog.Strategies.Count;
+        tower.Strategy = Catalog.Strategies[_strategyIndex](tower.Position);
         OnPropertyChanged(nameof(StrategyText));
     }
 
