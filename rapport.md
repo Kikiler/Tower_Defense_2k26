@@ -85,6 +85,19 @@ classDiagram
     World --> Spell
     IScoreStore <|.. JsonScoreStore
     MainViewModel --> IScoreStore
+
+    ViewModelBase <|-- MainViewModel
+    ViewModelBase <|-- MenuViewModel
+    ViewModelBase <|-- GameViewModel
+    ViewModelBase <|-- GameOverViewModel
+    ViewModelBase <|-- TowerPanelViewModel
+    MainViewModel ..> MenuViewModel : crée
+    MainViewModel ..> GameViewModel : crée
+    MainViewModel ..> GameOverViewModel : crée
+    GameViewModel *-- World
+    GameViewModel ..> TowerPanelViewModel : crée
+    GameViewModel ..> Catalog : tours de la boutique
+    TowerPanelViewModel ..> Catalog : stratégies
 ```
 
 ### 3.2 Entités et effets
