@@ -13,8 +13,6 @@ namespace Tower_Defense.Models.World;
 
 public class World(int startGold, Map map)
 {
-    private const double MobSpeed = 1.0;
-
     private const double HitRadius = 0.5;
 
     // speed of the projectiles, in tiles per second
@@ -311,13 +309,13 @@ public class World(int startGold, Map map)
             double progress;
             if (_affected.TryGetValue(mob, out var s))
             {
-                progress = _progress[mob] + s[1] * MobSpeed * elapsedMs / 1000.0;
+                progress = _progress[mob] + s[1] * mob.Speed * elapsedMs / 1000.0;
                 s[0] -= elapsedMs / 1000.0; // 1000.0 and not 1000 : 16 / 1000 = 0 with integers
                 if (s[0] <= 0) _affected.Remove(mob);
             }
             else
             {
-                progress = _progress[mob] + MobSpeed * elapsedMs / 1000.0;
+                progress = _progress[mob] + mob.Speed * elapsedMs / 1000.0;
             }
 
             if (progress > last) progress = last; // stops on the nexus

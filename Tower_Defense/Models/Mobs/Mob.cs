@@ -15,4 +15,7 @@ public abstract class Mob(Position position) : Entity(position), IDamageable, IV
     public abstract int GoldValue();
 
     public abstract int Attack();
+
+    /// <summary>normal speed of the mob, in tiles per second</summary>
+    public virtual double Speed => 1.0;
 }
