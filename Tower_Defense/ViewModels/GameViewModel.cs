@@ -195,6 +195,7 @@ public partial class GameViewModel : ViewModelBase
             var tower = _world.TowerAt(new Position(tile.X, tile.Y));
             tile.HasTower = tower is not null;
             tile.TowerColor = tower?.Color;
+            tile.TowerLevel = tower?.Level ?? 0;
         }
     }
 
