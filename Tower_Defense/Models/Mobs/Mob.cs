@@ -6,9 +6,19 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Mobs;
 
-public abstract class Mob(Position position) : Entity(position), IDamageable, IValuable, IMovable
+public abstract class Mob : Entity, IDamageable, IValuable, IMovable
 {
     private readonly List<Effect> _effects = [];
+
+    protected Mob(Position position) : base(position)
+    {
+        // the health of the type of mob (100, 35, 400...) is already set here :
+        // the fields of a derived class get their value before the constructor of its base
+        MaxHp = HpBar;
+    }
+
+    /// <summary>health of the mob when it appears</summary>
+    public int MaxHp { get; }
 
     /// <summary>color name of the mob, plain text so the model does not depend on the interface</summary>
     public abstract string Color { get; }
