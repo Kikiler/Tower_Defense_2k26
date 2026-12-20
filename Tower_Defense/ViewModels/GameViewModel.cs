@@ -79,12 +79,7 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>
     ///     code pour le shop
     /// </summary>
-    public List<TowerFactory> TowerTypes { get; } = new()
-    {
-        new BaseTowerFactory(),
-        new AoeTowerFactory(),
-        new SlowingTowerFactory(),
-    };
+    public IReadOnlyList<TowerFactory> TowerTypes => Catalog.Towers;
 
     public int Columns => _world.Map.Width;
 

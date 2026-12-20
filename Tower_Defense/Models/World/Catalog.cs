@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Tower_Defense.Models.Mobs;
+using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.World;
@@ -11,6 +12,14 @@ namespace Tower_Defense.Models.World;
 /// </summary>
 public static class Catalog
 {
+    /// <summary>the towers of the shop</summary>
+    public static IReadOnlyList<TowerFactory> Towers { get; } =
+    [
+        new BaseTowerFactory(),
+        new AoeTowerFactory(),
+        new SlowingTowerFactory()
+    ];
+
     /// <summary>"mobType" in waves.json -> the factory of these mobs, for the position of the spawn</summary>
     public static IReadOnlyDictionary<string, Func<Position, MobFactory>> Mobs { get; } =
         new Dictionary<string, Func<Position, MobFactory>>
