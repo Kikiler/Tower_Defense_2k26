@@ -12,6 +12,7 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
   - **Défaite** : Le Nexus est détruit (`IsLost`).
   - **Victoire** : Toutes les vagues configurées dans `Tower_Defense/config/waves.json` ont été vaincues et le Nexus est toujours en vie (`IsWon`).
 - **Carte** : les ennemis apparaissent sur la case **orange** et suivent le chemin marron jusqu'à la case **bleue**, le Nexus. Les tours se construisent sur les cases vertes.
+- **Ennemis** : le **violet** est l'ennemi de base, le **cyan** est rapide mais fragile, le **noir** est lent mais très résistant. Chacun inflige des dégâts différents au Nexus.
 - **Économie et tours** :
   - Vous démarrez avec un budget en or (`Budget`).
   - Sélectionnez un type de tour dans l'interface puis cliquez sur une case valide de la carte pour la construire (`World.Build`) : elle doit être **à l'intérieur de la carte**, **hors du chemin** des ennemis, **libre** (pas déjà occupée par une tour) et vous devez avoir assez d'or.
