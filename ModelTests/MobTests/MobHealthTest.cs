@@ -21,7 +21,7 @@ internal class MobHealthTest
 
     [TestCase(0, 200)]
     [TestCase(1, 70)]
-    [TestCase(2, 400)]
+    [TestCase(2, 800)]
     public void maximumHealthIsTheHealthAtTheBeginning(int type, int expected)
     {
         var mob = Mobs[type] is FastMob ? new FastMob(new Position(0, 0))

@@ -14,7 +14,7 @@ public class ToughMob(Position position) : BaseMob(position)
         protected set => field = 0 <= value ? value : 0;
 
 
-    } = 400;
+    } = 800;
 
     public override int GoldValue() => 300;
 
