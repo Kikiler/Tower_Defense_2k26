@@ -121,7 +121,7 @@
                                     Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).SelectTowerCommand}"
                                     CommandParameter="{Binding}"
                                     HorizontalAlignment="Stretch"
-                                    Background="#CCFDFCF9" />
+                                    Classes="overlay" />
 
                         </DockPanel>
                     </DataTemplate>
@@ -179,19 +179,19 @@
                     Command="{Binding ToggleMenuCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
             <Button Content="Recommencer"
                     Command="{Binding RestartCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
             <Button Content="Arrêter la partie"
                     Command="{Binding StopGameCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
         </StackPanel>
     </Border>
