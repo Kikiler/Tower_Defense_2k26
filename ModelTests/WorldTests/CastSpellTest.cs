@@ -35,6 +35,7 @@ internal class CastSpellTest
     {
         var world = NewWorld();
         var mob = new FastMob(new Position(8, 7));
+        mob.TakeDamage(mob.HpBar - LightningSpell.Damage);   // the spell will finish it
         world.AddMob(mob);
         var budget = world.Budget;
 

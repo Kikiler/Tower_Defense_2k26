@@ -12,7 +12,7 @@ public class FastMob(Position pos) : BaseMob(pos)
     {
         get;
         protected set => field = 0 <= value ? value : 0;
-    } = 35;
+    } = 70;
 
     public override int Attack() => 5;
 

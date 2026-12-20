@@ -20,7 +20,7 @@ internal class MobHealthTest
     }
 
     [TestCase(0, 200)]
-    [TestCase(1, 35)]
+    [TestCase(1, 70)]
     [TestCase(2, 400)]
     public void maximumHealthIsTheHealthAtTheBeginning(int type, int expected)
     {
