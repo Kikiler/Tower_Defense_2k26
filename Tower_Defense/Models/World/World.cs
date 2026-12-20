@@ -295,8 +295,8 @@ public class World(int startGold, Map map)
     }
 
     /// <summary>
-    ///     every projectile flies toward the closest living mob
-    ///     a projectile with nothing left to chase disappears
+    ///     every projectile flies straight in its direction
+    ///     a projectile that leaves the map is lost
     /// </summary>
     private void MoveProjectiles(int elapsedMs)
     {
@@ -305,7 +305,17 @@ public class World(int startGold, Map map)
         foreach (var projectile in _projectilePos.Keys.ToList())
         {
             var (px, py) = _projectilePos[projectile];
-            _projectilePos[projectile] = (px + projectile.Direction.X * step, py + projectile.Direction.Y * step);
+            var x = px + projectile.Direction.X * step;
+            var y = py + projectile.Direction.Y * step;
+
+            if (x < -1 || y < -1 || x > Map.Width || y > Map.Height)
+            {
+                _ents.Remove(projectile);
+                _projectilePos.Remove(projectile);
+                continue;
+            }
+
+            _projectilePos[projectile] = (x, y);
         }
     }
 

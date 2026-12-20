@@ -32,4 +32,19 @@ internal class ProjectileTest
 
         Assert.That(hp - mob.HpBar, Is.EqualTo(4 * 25));
     }
+
+    [Test]
+    public void aLostProjectileDisappears()
+    {
+        var world = NewWorld();
+        world.Build(new BaseTowerFactory(), 7, 7);
+        world.Build(new BaseTowerFactory(), 5, 7);
+        var mob = new BaseMob(new Position(8, 7));
+        mob.TakeDamage(mob.HpBar - 1);   // the first shot kills it, the second one has no target left
+        world.AddMob(mob);
+
+        Run(world, 3000);
+
+        Assert.That(world.Entities, Is.Empty);
+    }
 }
