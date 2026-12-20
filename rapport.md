@@ -292,7 +292,12 @@ sequenceDiagram
     World->>World: Budget -= factory.Price & _structs.Add(tower)
     World-->>GameVM: true
 
-    Note over Joueur,Store: Plus tard, en fin de partie (Victoire ou Défaite)
+    loop Toutes les 16 ms
+        GameVM->>World: Update(16)
+        GameVM->>World: Lit IsWon et IsLost
+    end
+
+    Note over Joueur,Store: En fin de partie (Victoire ou Défaite)
     GameVM->>MainVM: ShowGameOver(ScoreEntry)
     MainVM->>Store: Add(entry)
     Store-->>MainVM: Sauvegarde dans scores.json
