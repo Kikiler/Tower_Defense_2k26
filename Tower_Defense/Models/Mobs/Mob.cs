@@ -5,6 +5,9 @@ namespace Tower_Defense.Models.Mobs;
 
 public abstract class Mob(Position position) : Entity(position), IDamageable, IValuable
 {
+    /// <summary>color name of the mob, plain text so the model does not depend on the interface</summary>
+    public abstract string Color { get; }
+
     public abstract int HpBar { get; protected set; }
 
     public abstract void TakeDamage(int damage);

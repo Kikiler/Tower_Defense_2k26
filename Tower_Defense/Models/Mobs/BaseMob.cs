@@ -7,6 +7,8 @@ namespace Tower_Defense.Models.Mobs;
 
 public class BaseMob(Position position) : Mob(position), IMovable
 {
+    public override string Color => "Purple";
+
     public override int HpBar
     {
         get;

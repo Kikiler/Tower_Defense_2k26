@@ -4,6 +4,8 @@ namespace Tower_Defense.Models.Mobs;
 
 public class ToughMob(Position position) : BaseMob(position)
 {
+    public override string Color => "Black";
+
     public override int HpBar
     {
         get;
