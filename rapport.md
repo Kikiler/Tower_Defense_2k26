@@ -8,9 +8,19 @@ Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (
 
 ---
 
-## 2. Fonctionnalité supplémentaire choisie : Persistance des scores
+## 2. Fonctionnalité supplémentaire choisie : le sort du joueur
 
-En plus du cœur du jeu (gestion des vagues via `config/waves.json`, tours, projectiles, stratégies de ciblage), le projet intègre un système complet de **persistance des scores et d'historique des parties** :
+En plus de ses tours, le joueur dispose d'un **sort**, l'**Éclair** : un bouton de l'écran de jeu inflige 50 dégâts à **tous les ennemis présents sur la carte**. Le sort doit ensuite se recharger pendant 20 secondes. Le joueur doit donc choisir le bon moment : l'utiliser tôt sur quelques ennemis, ou attendre qu'une vague soit complète.
+
+- **Modèle** : la classe abstraite `Spell` gère ce qui est commun à tous les sorts (lancement, temps de recharge). `LightningSpell` définit seulement son nom, son temps de recharge et son effet sur un ennemi.
+- **Règles** : `World.CastSpell()` refuse le sort s'il se recharge ou s'il n'y a aucun ennemi, pour ne jamais le gaspiller. Les dégâts comptent dans le score, et un ennemi tué par le sort rapporte son or.
+- **Boucle de jeu** : le temps de recharge avance dans `World.Update`. Il s'arrête donc quand la partie est en pause.
+- **Interface** : `GameViewModel` affiche le nom du sort ou les secondes restantes, et désactive le bouton quand le sort ne peut pas être lancé.
+- **Tests** : `LightningSpellTest` et `CastSpellTest` vérifient l'effet, la recharge, le score et l'or, sans Avalonia.
+
+### Persistance des scores
+
+Le projet enregistre aussi les meilleurs scores, avec l'historique des parties :
 
 - **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost` / `Stopped`) représentent le résultat d'une partie terminée.
 - **Abstraction et stockage** : L'interface `IScoreStore` définit le contrat de lecture (`Load()`) et d'écriture (`Add(ScoreEntry)`). L'implémentation `JsonScoreStore` sérialise les scores au format JSON dans `scores.json` (à la racine de la solution), avec gestion des cas limites (fichier absent ou JSON corrompu).
