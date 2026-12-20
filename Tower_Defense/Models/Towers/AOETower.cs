@@ -10,7 +10,7 @@ public sealed class AoeTower : BaseTower
 
     public AoeTower(Position pos, int price) : base(pos, price)
     {
-        Damage = 5;
+        Damage = 20;
         ProjectileFactory = new AoeProjectileFactory();
     }
 }
