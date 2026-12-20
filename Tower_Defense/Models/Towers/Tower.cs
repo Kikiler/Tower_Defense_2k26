@@ -17,6 +17,8 @@ public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
     public abstract int UpgradeCost { get; }
     public void Upgrade()
     {
+        if (!CanUpgrade) return;                  // already at the maximum level
+
         Invested += UpgradeCost;
         Level++;
         OnUpgrade();                              // chaque tour décide ce qui s'améliore

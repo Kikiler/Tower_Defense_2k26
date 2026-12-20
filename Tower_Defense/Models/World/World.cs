@@ -78,6 +78,20 @@ public class World(int startGold, Map map)
                          && _waveIndex >= _waves.Waves.Count
                          && !_ents.OfType<Mob>().Any();
 
+    /// <summary>
+    ///     improves a tower
+    ///     refused at the maximum level or without enough gold
+    /// </summary>
+    public bool Upgrade(Tower tower)
+    {
+        if (!tower.CanUpgrade) return false;
+        if (Budget < tower.UpgradeCost) return false;
+
+        Budget -= tower.UpgradeCost; // paid before the upgrade, because the cost grows with the level
+        tower.Upgrade();
+        return true;
+    }
+
     public void Sell(Tower tower)
     {
         Budget += tower.GoldValue();
