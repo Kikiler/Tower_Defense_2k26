@@ -5,6 +5,7 @@ using System.Linq;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Projectiles;
+using Tower_Defense.Models.Spells;
 using Tower_Defense.Models.Towers;
 using Tower_Defense.Models.Utils;
 
@@ -68,6 +69,12 @@ public class World(int startGold, Map map)
     /// <summary>damage dealt to the mobs since the beginning of the game</summary>
     public int Score { get; private set; }
 
+    /// <summary>the spell of the player</summary>
+    public Spell Spell { get; init; } = new LightningSpell();
+
+    /// <summary>the spell is ready and there is a mob to hit : it is never wasted</summary>
+    public bool CanCastSpell => Spell.IsReady && _ents.Any(ent => ent is Mob && ent.IsAlive());
+
     /// <summary>health left to the nexus</summary>
     public int NexusHp => Math.Max(0, _nexus.HpBar);
 
@@ -79,6 +86,20 @@ public class World(int startGold, Map map)
                          && _waves is not null
                          && _waveIndex >= _waves.Waves.Count
                          && !_ents.OfType<Mob>().Any();
+
+    /// <summary>
+    ///     casts the spell of the player on every living mob
+    ///     refused while it is recharging or without any mob
+    /// </summary>
+    public bool CastSpell()
+    {
+        if (!CanCastSpell) return false;
+
+        var hpBefore = MobsHp();
+        Spell.Cast(_ents.OfType<Mob>().Where(mob => mob.IsAlive()));
+        Score += hpBefore - MobsHp(); // the damage of the spell counts in the score too
+        return true;
+    }
 
     /// <summary>
     ///     improves a tower
@@ -265,6 +286,7 @@ public class World(int startGold, Map map)
     /// </summary>
     public void Update(int elapsedMs)
     {
+        Spell.Recharge(elapsedMs);
         SpawnMobs(elapsedMs);
         MoveMobs(elapsedMs);
         TowersShoot(elapsedMs);
