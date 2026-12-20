@@ -18,6 +18,12 @@ public class Map
     /// <summary>every tile of the route, in order : Path[0] = spawn, Path[^1] = nexus</summary>
     public IReadOnlyList<Position> Path => _path;
 
+    /// <summary>where the mobs appear</summary>
+    public Position Spawn => _path[0];
+
+    /// <summary>the base to defend</summary>
+    public Position NexusPosition => _path[^1];
+
     /// <summary>
     ///     builds the route by linking the corners tile by tile
     ///     two following corners must be on the same row or on the same column
