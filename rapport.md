@@ -20,11 +20,11 @@ En plus de ses tours, le joueur dispose d'un **sort**, l'**Éclair** : un bouton
 
 ### Persistance des scores
 
-Le projet enregistre aussi les meilleurs scores, avec l'historique des parties :
+Le projet enregistre aussi le score de chaque partie, et le menu affiche les meilleurs :
 
 - **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost` / `Stopped`) représentent le résultat d'une partie terminée.
 - **Abstraction et stockage** : L'interface `IScoreStore` définit le contrat de lecture (`Load()`) et d'écriture (`Add(ScoreEntry)`). L'implémentation `JsonScoreStore` sérialise les scores au format JSON dans `scores.json` (à la racine de la solution), avec gestion des cas limites (fichier absent ou JSON corrompu).
-- **Intégration MVVM** : `MainViewModel` reçoit un `IScoreStore` par injection de dépendances. À la fin d'une partie (`ShowGameOver`), le score est enregistré via `_scores.Add(entry)`, puis rechargé au retour sur le menu principal (`MenuViewModel`) pour afficher l'historique des parties.
+- **Intégration MVVM** : `MainViewModel` reçoit un `IScoreStore` par injection de dépendances. À la fin d'une partie (`ShowGameOver`), le score est enregistré via `_scores.Add(entry)`, puis rechargé au retour sur le menu principal (`MenuViewModel`) pour afficher le dernier score et les cinq meilleurs.
 
 ---
 
@@ -438,4 +438,4 @@ Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la 
 
 ## 9. Conclusion
 
-L'architecture du projet **Tower Defense 2k26** repose sur une séparation claire des responsabilités grâce au pattern **MVVM**, une forte modularité assurée par les design patterns **Factory** et **Strategy**, et le respect des principes **SOLID** (OCP, DIP, ISP). L'ajout de la persistance des scores via `IScoreStore` illustre concrètement cette maintenabilité, tout en offrant un socle solide et facilement extensible pour de futures fonctionnalités (nouvelles tours, nouveaux ennemis, nouvelles cartes).
+L'architecture du projet **Tower Defense 2k26** repose sur une séparation claire des responsabilités grâce au pattern **MVVM**, une forte modularité assurée par les design patterns **Factory Method**, **Strategy** et **Template Method**, et le respect des principes **SOLID** (OCP, DIP, ISP). L'ajout de la persistance des scores via `IScoreStore` illustre concrètement cette maintenabilité : le stockage peut changer sans toucher au reste. Le regroupement des types dans `Catalog` complète cette approche, en offrant un socle solide et facilement extensible pour de futures fonctionnalités (nouvelles tours, nouveaux ennemis, nouveaux effets, nouvelles cartes).
