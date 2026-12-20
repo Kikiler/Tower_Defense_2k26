@@ -364,7 +364,7 @@ Le jeu est **ouvert à l'extension mais fermé à la modification**. `World` man
 - un ennemi définit ses points de vie, sa vitesse (`Speed`), son or et ses dégâts ;
 - un projectile applique lui-même son effet (`Hit`), et l'effet décide de ce qu'il change sur l'ennemi.
 
-Un nouveau type demande donc de nouvelles classes et **une seule ligne** d'inscription dans `Catalog`.
+Une nouvelle tour, un nouvel ennemi ou une nouvelle stratégie demande donc de nouvelles classes et **une seule ligne** d'inscription dans `Catalog`. Un nouvel effet n'a besoin d'aucune inscription : c'est le projectile qui le crée.
 
 ### 7.2. Dependency Inversion Principle (DIP)
 `MainViewModel` ne dépend pas de l'implémentation concrète `JsonScoreStore`, mais de l'interface `IScoreStore` injectée via son constructeur `MainViewModel(IScoreStore scores)`. Cela permet de remplacer facilement le mécanisme de stockage (base de données, mémoire pour les tests unitaires dans `MenuScoresTest`) sans toucher au ViewModel.
