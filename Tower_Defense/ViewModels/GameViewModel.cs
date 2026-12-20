@@ -181,7 +181,7 @@ public partial class GameViewModel : ViewModelBase
             if (e is Mob mob)
             {
                 var (x, y) = _world.MobPosition(mob);
-                Mobs.Add(new MobViewModel(x * TileSize, y * TileSize));
+                Mobs.Add(new MobViewModel(x * TileSize, y * TileSize, mob.Color));
             }
     }
 

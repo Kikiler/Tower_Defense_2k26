@@ -56,7 +56,7 @@
 
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:MobViewModel">
-                            <Ellipse Width="12" Height="12" Margin="2" Fill="Purple" />
+                            <Ellipse Width="12" Height="12" Margin="2" Fill="{Binding Color}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
