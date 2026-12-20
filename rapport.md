@@ -471,7 +471,7 @@ Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la 
 
 ### Ajouter un nouveau sort (ex. `PoisonSpell`)
 1. Créer une classe dans `Models/Spells/` héritant de `Spell`, avec son `Name`, son `CooldownMs` et son effet dans `Affect(Mob mob)`.
-2. La donner au monde à sa création : `new World(100, map) { Spell = new PoisonSpell() }`. Ni `World.CastSpell`, ni l'interface ne changent.
+2. Choisir ce sort à la création du monde, dans `GameViewModel` : `new World(100, map) { Spell = new PoisonSpell() }`. C'est la seule ligne à changer : `World`, le bouton et la recharge fonctionnent avec n'importe quel `Spell`.
 
 ---
 
