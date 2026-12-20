@@ -18,8 +18,11 @@ public class Vector(double x, double y)
         var toward = new Vector(targetPosition.X - startPosition.X,
             targetPosition.Y - startPosition.Y);
 
-        toward.X /= toward.Norm();
-        toward.Y /= toward.Norm();
+        var norm = toward.Norm(); // computed once : it changes as soon as X changes
+        if (norm == 0) return toward; // same position : no direction
+
+        toward.X /= norm;
+        toward.Y /= norm;
         return toward;
     }
 
