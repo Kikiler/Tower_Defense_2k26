@@ -56,7 +56,16 @@
 
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:MobViewModel">
-                            <Ellipse Width="12" Height="12" Margin="2" Fill="{Binding Color}" />
+                            <Panel Width="16" Height="16">
+                                <Ellipse Width="12" Height="12" Margin="2" Fill="{Binding Color}" />
+                                <!-- health bar just above the mob : the colored part is the health left -->
+                                <Border Width="12" Height="2" Margin="0,-1,0,0"
+                                        HorizontalAlignment="Center" VerticalAlignment="Top"
+                                        Background="#99000000">
+                                    <Rectangle Width="{Binding HealthWidth}" HorizontalAlignment="Left"
+                                               Fill="{Binding HealthColor}" />
+                                </Border>
+                            </Panel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
