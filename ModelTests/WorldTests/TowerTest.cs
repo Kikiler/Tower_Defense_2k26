@@ -75,4 +75,52 @@ internal class TowerTest
         Assert.That(!world.HasTowerAt(new Position(7, 4)));
         Assert.That(world.Budget, Is.EqualTo(budget + tower.GoldValue()));
     }
+
+    // a healthy mob next to the tower and a weak one further, but still in the range
+    private static (Mob Close, Mob Weak) AddTwoMobs(World world)
+    {
+        var weak = new BaseMob(new Position(8, 7));
+        weak.TakeDamage(60);
+        world.AddMob(weak);
+        Run(world, 2000);
+
+        var close = new BaseMob(new Position(8, 7));
+        world.AddMob(close);
+        return (close, weak);
+    }
+
+    [Test]
+    public void theClosestMobIsTheDefaultTarget()
+    {
+        var world = NewWorld();
+        var (close, _) = AddTwoMobs(world);
+        var tower = BuildTower(world, 7, 7);
+
+        tower.TargetAmong(world.Entities);
+        Assert.That(tower.Target, Is.SameAs(close));
+    }
+
+    [Test]
+    public void theStrategyCanBeChanged()
+    {
+        var world = NewWorld();
+        var (_, weak) = AddTwoMobs(world);
+        var tower = BuildTower(world, 7, 7);
+
+        tower.Strategy = new WeakerFirst(tower.Position);
+        tower.TargetAmong(world.Entities);
+        Assert.That(tower.Target, Is.SameAs(weak));
+    }
+
+    [Test]
+    public void aMobOutOfRangeIsNeverTheTarget()
+    {
+        var world = NewWorld();
+        AddTwoMobs(world);
+        var tower = BuildTower(world, 0, 0);
+
+        tower.Strategy = new WeakerFirst(tower.Position);
+        tower.TargetAmong(world.Entities);
+        Assert.That(tower.Target, Is.Null);
+    }
 }

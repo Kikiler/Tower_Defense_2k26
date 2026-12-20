@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Tower_Defense.Models.Projectiles;
 using Tower_Defense.Models.Entities;
 using Tower_Defense.Models.Utils;
@@ -36,29 +37,15 @@ public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
 
     public Mob? Target { get; protected set; }
 
-    public virtual void TargetAmong(List<Entity> entities, TargetStategy? strategy)
-    {
-        if (strategy is null)
-        {
-            if (Target is not null && Target.IsAlive() && IsInRange(Target))
-            {
-                return;
-            }
+    /// <summary>how this tower chooses its target, can be changed during the game</summary>
+    public TargetStategy Strategy { get; set; } = new CloserFirst(pos);
 
-            Mob? best = null;
-            foreach (var e in entities)
-            {
-                if (e is Mob mob && IsInRange(mob) &&
-                    (best is null || mob.Position.Distance(Position) < best.Position.Distance(Position)))
-                {
-                    best = mob;
-                }
-            }
-            Target = best;
-        }
-        else
-        {
-            Target = strategy.Targeting(entities)[0];
-        }
+    /// <summary>
+    ///     chooses a target among the living mobs in the range of the tower (null if there is none)
+    /// </summary>
+    public virtual void TargetAmong(List<Entity> entities)
+    {
+        var inRange = entities.Where(e => e is Mob && e.IsAlive() && IsInRange(e)).ToList();
+        Target = Strategy.Targeting(inRange)[0];
     }
 }
