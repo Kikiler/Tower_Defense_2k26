@@ -6,6 +6,8 @@ public class ToughMob(Position position) : BaseMob(position)
 {
     public override string Color => "Black";
 
+    public override double Speed => 0.75;
+
     public override int HpBar
     {
         get;
