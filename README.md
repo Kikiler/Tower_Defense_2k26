@@ -11,6 +11,7 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
 - **Objectif** : Empêchez les vagues d'ennemis (`Mob`) d'atteindre votre **Nexus** (situé à la fin du chemin).
   - **Défaite** : Le Nexus est détruit (`IsLost`).
   - **Victoire** : Toutes les vagues configurées dans `Tower_Defense/config/waves.json` ont été vaincues et le Nexus est toujours en vie (`IsWon`).
+- **Carte** : les ennemis apparaissent sur la case **orange** et suivent le chemin marron jusqu'à la case **bleue**, le Nexus. Les tours se construisent sur les cases vertes.
 - **Économie et tours** :
   - Vous démarrez avec un budget en or (`Budget`).
   - Sélectionnez un type de tour dans l'interface puis cliquez sur une case valide de la carte pour la construire (`World.Build`) : elle doit être **à l'intérieur de la carte**, **hors du chemin** des ennemis, **libre** (pas déjà occupée par une tour) et vous devez avoir assez d'or.
@@ -25,6 +26,17 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
 - **Sort du joueur** : le bouton **Éclair**, en bas à droite, inflige 50 dégâts à tous les ennemis présents sur la carte. Il se recharge ensuite pendant 20 secondes.
 - **Menu** : le bouton **Menu** met la partie en pause et permet de la reprendre, de la recommencer ou de l'arrêter.
 - **Scores** : À la fin de chaque partie (victoire, défaite ou partie arrêtée), votre score est automatiquement sauvegardé dans `scores.json` et consultable depuis le menu principal.
+
+---
+
+## Configurer le jeu
+
+Ces deux fichiers se modifient sans toucher au code :
+
+- `Tower_Defense/config/map.json` : la taille de la carte et les coins du chemin. Le premier coin est le point d'apparition, le dernier est le Nexus. Deux coins qui se suivent doivent être sur la même ligne ou la même colonne.
+- `Tower_Defense/config/waves.json` : les vagues, avec le type, le nombre et l'intervalle des ennemis (`base`, `fast`, `tough`).
+
+Relancez ensuite le jeu avec `dotnet run --project Tower_Defense`.
 
 ---
 
