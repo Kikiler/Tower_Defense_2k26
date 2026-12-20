@@ -61,4 +61,18 @@ internal class TowerTest
         Assert.That(world.Upgrade(tower), Is.False);
         Assert.That(world.Budget, Is.EqualTo(budget));
     }
+
+    [Test]
+    public void aTowerIsSoldOnlyOnce()
+    {
+        var world = NewWorld();
+        var tower = BuildTower(world, 7, 4);
+        var budget = world.Budget;
+
+        world.Sell(tower);
+        world.Sell(tower);
+
+        Assert.That(!world.HasTowerAt(new Position(7, 4)));
+        Assert.That(world.Budget, Is.EqualTo(budget + tower.GoldValue()));
+    }
 }

@@ -94,8 +94,9 @@ public class World(int startGold, Map map)
 
     public void Sell(Tower tower)
     {
+        if (!_structs.Remove(tower)) return; // already sold
+
         Budget += tower.GoldValue();
-        _structs.Remove(tower);
         _reload.Remove(tower);
     }
 
