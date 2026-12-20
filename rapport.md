@@ -451,6 +451,21 @@ public class PoisonEffect() : Effect(3000)
 
 2. Le donner à l'ennemi touché, dans la méthode `Hit` d'un nouveau projectile, comme le fait `SlowingProjectile` : `target.AddEffect(new PoisonEffect())`. `World` ne change pas, et les dégâts de l'effet comptent dans le score.
 
+### Ajouter une nouvelle stratégie de ciblage (ex. `StrongerFirst`)
+1. Créer la stratégie dans `Models/Towers/`. Ici, la tour vise l'ennemi qui a le plus de PV :
+
+```csharp
+public class StrongerFirst(Position pos) : TargetStategy(pos)
+{
+    public override string Name => "le plus résistant";
+
+    public override List<Mob?> Targeting(List<Entity> ents) =>
+        [ents.OfType<Mob>().MaxBy(mob => mob.HpBar)];
+}
+```
+
+2. Ajouter `tower => new StrongerFirst(tower)` dans `Catalog.Strategies`. Elle apparaît dans le panneau de chaque tour.
+
 ### Ajouter une nouvelle carte
 Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la carte (`width`, `height`) et les coins du chemin (`corners`). `MapLoader` lit le fichier et `Map` relie les coins case par case. Le premier coin est le point d'apparition des ennemis, le dernier est le Nexus. Une carte incorrecte (coin hors de la carte, coins en diagonale, chemin absent) est refusée avec un message d'erreur.
 
