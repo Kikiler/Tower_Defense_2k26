@@ -357,10 +357,32 @@ Les capacités des entités sont découpées en petites interfaces spécialisée
 
 ## 8. Démonstration de l'extensibilité
 
-### Ajouter un nouveau type de tour (ex. `SniperTower`)
-1. Créer `SniperTower` dans `Models/Towers/` héritant de `Tower` avec ses statistiques (portée élevée, cadence lente, gros dégâts).
-2. Créer `SniperTowerFactory` héritant de `TowerFactory`, définissant `Name`, `Price` et `Create(Position pos) => new SniperTower(pos)`.
-3. Exposer `new SniperTowerFactory()` dans `GameViewModel` pour qu'elle apparaisse dans la boutique. Aucune modification de `World.Build` n'est requise.
+Les exemples `CannonTower`, `BossMob` et `PoisonEffect` ci-dessous sont vérifiés par `ExtensionTest` : ces classes n'existent que dans les tests, et le jeu les accepte sans aucun changement.
+
+### Ajouter un nouveau type de tour (ex. `CannonTower`)
+1. Créer la tour et sa fabrique dans `Models/Towers/`. Ici, elle tire lentement mais fait de gros dégâts :
+
+```csharp
+public class CannonTower : BaseTower
+{
+    public override string Color => "Gray";
+    public override int FireDelayMs => 3000;
+
+    public CannonTower(Position pos, int price) : base(pos, price)
+    {
+        Damage = 90;
+    }
+}
+
+public class CannonTowerFactory : TowerFactory
+{
+    public override string Name => "Cannon";
+    public override int Price => 120;
+    public override Tower Create(Position pos) => new CannonTower(pos, Price);
+}
+```
+
+2. Ajouter `new CannonTowerFactory()` dans `Catalog.Towers`. La tour apparaît dans la boutique ; ni `World`, ni l'interface ne changent.
 
 ### Ajouter un nouveau type d'ennemi (ex. `BossMob`)
 1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
