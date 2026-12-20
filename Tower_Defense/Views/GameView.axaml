@@ -39,6 +39,10 @@
                                     <Polygon Points="8,2 10,6 6,6"
                                             Fill="Gold"
                                             IsVisible="{Binding HasGoldenTip}" />
+                                    <!-- level 3 : black base, the bottom of the triangle from y = 11 -->
+                                    <Polygon Points="3.5,11 12.5,11 14,14 2,14"
+                                            Fill="Black"
+                                            IsVisible="{Binding HasBlackBase}" />
                                 </Panel>
                             </Button>
                         </DataTemplate>
