@@ -76,7 +76,7 @@ classDiagram
 
     World o-- Map
     World --> WaveConfig
-    World ..> Catalog : types d'ennemis
+    World ..> Catalog
     MapLoader ..> Map : lit map.json
     WaveLoader ..> WaveConfig : lit waves.json
     World o-- Entity : ennemis et projectiles
