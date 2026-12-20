@@ -20,7 +20,6 @@ public class World(int startGold, Map map)
 
     // time a tower waits between two shots, in ms
     private const int FireDelayMs = 1000;
-    private readonly Dictionary<Mob, double[]> _affected = new(); // Key = Mob, Value = [slowtimer, slow factor]
     private readonly List<Entity> _ents = [];
 
     // mob types that can be used in waves.json -> the factory that creates them on the spawn
@@ -286,11 +285,12 @@ public class World(int startGold, Map map)
         Spell.Recharge(elapsedMs);
         SpawnMobs(elapsedMs);
         MoveMobs(elapsedMs);
+
+        // health lost by the mobs = damage dealt, by an effect or by a projectile that hits several mobs
+        var hpBefore = MobsHp();
+        UpdateEffects(elapsedMs);
         TowersShoot(elapsedMs);
         MoveProjectiles(elapsedMs);
-
-        // health lost by the mobs = damage dealt, even if a projectile hits several mobs
-        var hpBefore = MobsHp();
         ProjectilesHit();
         Score += hpBefore - MobsHp();
 
@@ -305,24 +305,18 @@ public class World(int startGold, Map map)
 
         foreach (var mob in _progress.Keys.ToList())
         {
-            double progress;
-            if (_affected.TryGetValue(mob, out var s))
-            {
-                progress = _progress[mob] + s[1] * mob.Speed * elapsedMs / 1000.0;
-                s[0] -= elapsedMs / 1000.0; // 1000.0 and not 1000 : 16 / 1000 = 0 with integers
-                if (s[0] <= 0) _affected.Remove(mob);
-            }
-            else
-            {
-                progress = _progress[mob] + mob.Speed * elapsedMs / 1000.0;
-            }
-
+            var progress = _progress[mob] + mob.CurrentSpeed * elapsedMs / 1000.0;
             if (progress > last) progress = last; // stops on the nexus
             _progress[mob] = progress;
 
             // the tile the mob is on = the last tile of the route it has passed
             mob.Move(Map.Path[(int)progress]);
         }
+    }
+
+    private void UpdateEffects(int elapsedMs)
+    {
+        foreach (var mob in _ents.OfType<Mob>()) mob.UpdateEffects(elapsedMs);
     }
 
     /// <summary>
@@ -395,11 +389,7 @@ public class World(int startGold, Map map)
                 if (!Touches(projectile, mob)) continue;
 
                 foreach (var hurt in MobsHurt(projectile, mob))
-                {
                     projectile.Hit(hurt);
-                    if (projectile is SlowingProjectile sp)
-                        _affected[hurt] = [sp.SlowingTimerInSec, sp.slowFactor];
-                }
 
                 break; // one projectile = one impact
             }
@@ -422,7 +412,6 @@ public class World(int startGold, Map map)
             {
                 Budget += mob.GoldValue(); // reward for the kill
                 _progress.Remove(mob);
-                _affected.Remove(mob);
             }
             else if (ent is Projectile projectile)
             {
@@ -447,7 +436,6 @@ public class World(int startGold, Map map)
                 mob.TakeDamage(short.MaxValue);
                 _ents.Remove(mob);
                 _progress.Remove(mob);
-                _affected.Remove(mob);
             }
         }
     }

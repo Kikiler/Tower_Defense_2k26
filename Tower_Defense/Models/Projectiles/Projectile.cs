@@ -1,4 +1,5 @@
 using Tower_Defense.Models.Entities;
+using Tower_Defense.Models.Mobs;
 using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Projectiles;
@@ -24,9 +25,9 @@ public abstract class Projectile(Position pos, Vector v, int damage) : Entity(po
     }
 
     /// <summary>
-    ///     applies the damage of this projectile to what it hit, then the projectile is spent
+    ///     what this projectile does to the mob it hit, then the projectile is spent
     /// </summary>
-    public virtual void Hit(IDamageable target)
+    public virtual void Hit(Mob target)
     {
         target.TakeDamage(Damage);
         HasCollided = true;
