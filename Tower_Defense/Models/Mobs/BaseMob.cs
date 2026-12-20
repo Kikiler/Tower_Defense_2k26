@@ -24,7 +24,7 @@ public class BaseMob(Position position) : Mob(position)
         return 0 < HpBar;
     }
 
-    public override int GoldValue() => 25;
+    public override int GoldValue() => 20;
 
     public override void TakeDamage(int damage)
     {

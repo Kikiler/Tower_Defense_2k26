@@ -4,7 +4,7 @@ namespace Tower_Defense.Models.Towers;
 
 public class SlowingTowerFactory : TowerFactory
 {
-    public override int Price { get; } = 75;
+    public override int Price { get; } = 100;
 
     public override string Name { get; } = "Slowing Tower";
 

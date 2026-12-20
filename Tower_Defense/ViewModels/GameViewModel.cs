@@ -28,7 +28,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
 
     // the size of the map and the road to the nexus come from config/map.json
-    private readonly World _world = new(100, MapLoader.Load(MapLoader.DefaultPath));
+    private readonly World _world = new(150, MapLoader.Load(MapLoader.DefaultPath));
 
     private IBuyable? _selectedTower;
 
