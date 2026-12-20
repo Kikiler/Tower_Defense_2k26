@@ -252,7 +252,7 @@ public class World(int startGold, Map map)
             if (_affected.TryGetValue(mob, out var s))
             {
                 progress = _progress[mob] + s[1] * MobSpeed * elapsedMs / 1000.0;
-                s[0] -= elapsedMs / 1000;
+                s[0] -= elapsedMs / 1000.0; // 1000.0 and not 1000 : 16 / 1000 = 0 with integers
                 if (s[0] <= 0) _affected.Remove(mob);
             }
             else
@@ -340,7 +340,6 @@ public class World(int startGold, Map map)
                 projectile.Hit(mob);
                 if (projectile is SlowingProjectile sp)
                 {
-                    if (_affected.ContainsKey(mob)) _affected[mob][1] *= sp.slowFactor;
                     _affected[mob] = [sp.SlowingTimerInSec, sp.slowFactor];
                 }
 
@@ -365,6 +364,7 @@ public class World(int startGold, Map map)
             {
                 Budget += mob.GoldValue(); // reward for the kill
                 _progress.Remove(mob);
+                _affected.Remove(mob);
             }
             else if (ent is Projectile projectile)
             {
@@ -389,6 +389,7 @@ public class World(int startGold, Map map)
                 mob.TakeDamage(short.MaxValue);
                 _ents.Remove(mob);
                 _progress.Remove(mob);
+                _affected.Remove(mob);
             }
         }
     }
