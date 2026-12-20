@@ -18,8 +18,12 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
     - **BaseTower** : tour standard à dégâts directs.
     - **AOETower** : tour infligeant des dégâts de zone (*Area of Effect*).
     - **SlowingTower** : tour ralentissant les ennemis touchés.
-  - Vous pouvez **vendre** une tour existante (`World.Sell`) pour récupérer de l'or.
-- **Scores** : À la fin de chaque partie (victoire ou défaite), votre score est automatiquement sauvegardé dans `scores.json` et consultable depuis le menu principal.
+  - Cliquez sur une tour déjà posée pour ouvrir son panneau. Vous pouvez y :
+    - l'**améliorer** (`World.Upgrade`) contre de l'or, jusqu'au niveau 3,
+    - changer sa **cible** pendant la partie : l'ennemi le plus proche ou le plus faible,
+    - la **vendre** (`World.Sell`) pour récupérer la moitié de l'or investi.
+- **Menu** : le bouton **Menu** met la partie en pause et permet de la reprendre, de la recommencer ou de l'arrêter.
+- **Scores** : À la fin de chaque partie (victoire, défaite ou partie arrêtée), votre score est automatiquement sauvegardé dans `scores.json` et consultable depuis le menu principal.
 
 ---
 
