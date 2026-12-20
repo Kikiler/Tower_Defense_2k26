@@ -231,14 +231,12 @@ public class World(int startGold, Map map)
         MoveMobs(elapsedMs);
         TowersShoot(elapsedMs);
         MoveProjectiles(elapsedMs);
-        MoveProjectiles(elapsedMs);
 
         // health lost by the mobs = damage dealt, even if a projectile hits several mobs
         var hpBefore = MobsHp();
         ProjectilesHit();
         Score += hpBefore - MobsHp();
 
-        NexusKillOnTouch();
         NexusKillOnTouch();
         RemoveDeadEntities();
     }
