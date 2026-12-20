@@ -119,6 +119,16 @@ classDiagram
         +TakeDamage(int damage) void
         +GoldValue() int
         +Attack() int
+        +double Speed
+        +double CurrentSpeed
+        +AddEffect(Effect effect) void
+    }
+    class Effect {
+        <<abstract>>
+        +int RemainingMs
+        +double SpeedFactor
+        +Update(Mob mob, int elapsedMs) void
+        #Act(Mob mob, int elapsedMs) void
     }
     class Projectile {
         <<abstract>>
@@ -157,6 +167,10 @@ classDiagram
     Tower <|-- BaseTower
     BaseTower <|-- AoeTower
     BaseTower <|-- SlowingTower
+
+    Effect <|-- SlowEffect
+    Mob o-- Effect
+    SlowingProjectile ..> SlowEffect : crée
 
     class IDamageable {
         <<interface>>
