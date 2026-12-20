@@ -35,6 +35,10 @@
                                     <Polygon Points="8,2 14,14 2,14"
                                             Fill="{Binding TowerColor}"
                                             IsVisible="{Binding HasTower}" />
+                                    <!-- level 2 : golden tip, the top of the triangle down to y = 6 -->
+                                    <Polygon Points="8,2 10,6 6,6"
+                                            Fill="Gold"
+                                            IsVisible="{Binding HasGoldenTip}" />
                                 </Panel>
                             </Button>
                         </DataTemplate>
