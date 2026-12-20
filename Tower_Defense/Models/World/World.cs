@@ -85,10 +85,10 @@ public class World(int startGold, Map map)
         _reload.Remove(tower);
     }
 
-    public bool HasTowerAt(Position pos)
-    {
-        return _structs.Any(struc => struc is Tower && struc.Position == pos);
-    }
+    /// <summary>the tower on this tile, or null if there is none</summary>
+    public Tower? TowerAt(Position pos) => _structs.OfType<Tower>().FirstOrDefault(tower => tower.Position == pos);
+
+    public bool HasTowerAt(Position pos) => TowerAt(pos) is not null;
 
 
     /// <summary>
@@ -306,6 +306,11 @@ public class World(int startGold, Map map)
             _projectilePos[projectile] = (px + projectile.Direction.X * step, py + projectile.Direction.Y * step);
         }
     }
+
+    /// <summary>
+    ///     total health of the mobs on the map
+    /// </summary>
+    private int MobsHp() => _ents.OfType<Mob>().Sum(mob => mob.HpBar);
 
     /// <summary>
     ///     every projectile that touches a living mob damages it, once
