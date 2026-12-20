@@ -87,6 +87,20 @@
     </DockPanel>
     
 
+    <!-- spell of the player -->
+    <Border Grid.Column="2"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="10"
+            Padding="10"
+            Background="#CC000000">
+        <Button Content="{Binding SpellText}"
+                Command="{Binding CastSpellCommand}"
+                Classes="overlay"
+                Width="110"
+                HorizontalContentAlignment="Center" />
+    </Border>
+
     <!--shop-->
 
     <Border Grid.Column="2"
