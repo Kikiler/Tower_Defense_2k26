@@ -321,8 +321,7 @@ public class World(int startGold, Map map)
             _progress[mob] = progress;
 
             // the tile the mob is on = the last tile of the route it has passed
-            if (mob is IMovable movable)
-                movable.Move(Map.Path[(int)progress]);
+            mob.Move(Map.Path[(int)progress]);
         }
     }
 

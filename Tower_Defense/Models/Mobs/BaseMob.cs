@@ -5,7 +5,7 @@ using Tower_Defense.Models.Utils;
 
 namespace Tower_Defense.Models.Mobs;
 
-public class BaseMob(Position position) : Mob(position), IMovable
+public class BaseMob(Position position) : Mob(position)
 {
     public override string Color => "Purple";
 
@@ -30,12 +30,6 @@ public class BaseMob(Position position) : Mob(position), IMovable
     {
         HpBar -= damage;
     }
-
-    public void Move(Position position)
-    {
-        Position = position;
-    }
-
 
     public override int Attack() => 25;
 }
