@@ -11,5 +11,19 @@
 
     <Application.Styles>
         <FluentTheme />
+
+        <!-- buttons drawn over a dark panel : still readable under the mouse or disabled -->
+        <Style Selector="Button.overlay">
+            <Setter Property="Background" Value="#CCFDFCF9" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="Button.overlay:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="Button.overlay:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#44FDFCF9" />
+            <Setter Property="Foreground" Value="#CCFFFFFF" />
+        </Style>
     </Application.Styles>
 </Application>
