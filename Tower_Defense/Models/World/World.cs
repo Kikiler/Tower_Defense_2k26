@@ -18,8 +18,6 @@ public class World(int startGold, Map map)
     // speed of the projectiles, in tiles per second
     private const double ProjectileSpeed = 12.0;
 
-    // time a tower waits between two shots, in ms
-    private const int FireDelayMs = 1000;
     private readonly List<Entity> _ents = [];
 
     // mob types that can be used in waves.json -> the factory that creates them on the spawn
@@ -340,7 +338,7 @@ public class World(int startGold, Map map)
             projectile.Direction = Vector.Towards(tower.Position.X, tower.Position.Y, mx, my);
 
             AddProjectile(projectile);
-            _reload[tower] = FireDelayMs; // must wait before shooting again
+            _reload[tower] = tower.FireDelayMs; // must wait before shooting again
         }
     }
 

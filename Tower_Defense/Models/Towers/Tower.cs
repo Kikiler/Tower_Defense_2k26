@@ -31,6 +31,9 @@ public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
 
     public abstract int Range { get;}
 
+    /// <summary>time the tower waits between two shots, in ms</summary>
+    public virtual int FireDelayMs => 1000;
+
     public abstract Projectile? Shoot();
     
     protected bool IsInRange(Entity otherEntity) => otherEntity.Position.Distance(Position) < Range;
