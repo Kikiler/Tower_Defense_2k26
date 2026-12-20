@@ -385,9 +385,26 @@ public class CannonTowerFactory : TowerFactory
 2. Ajouter `new CannonTowerFactory()` dans `Catalog.Towers`. La tour apparaît dans la boutique ; ni `World`, ni l'interface ne changent.
 
 ### Ajouter un nouveau type d'ennemi (ex. `BossMob`)
-1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
-2. Créer `BossMobFactory` héritant de `MobFactory` avec `Spawn() => new BossMob(Position)`.
-3. Enregistrer `["boss"] = new BossMobFactory(map.Path[0])` dans `_mobFactories` de `World.cs` et référencer `"boss"` dans `config/waves.json`.
+1. Créer l'ennemi et sa fabrique dans `Models/Mobs/`. Ici, il est lent mais très résistant :
+
+```csharp
+public class BossMob(Position pos) : BaseMob(pos)
+{
+    public override string Color => "DarkRed";
+    public override double Speed => 0.5;
+    public override int HpBar { get; protected set => field = Math.Max(0, value); } = 2000;
+    public override int GoldValue() => 500;
+    public override int Attack() => 200;
+}
+
+public class BossMobFactory(Position pos) : MobFactory(pos)
+{
+    public override Mob Spawn() => new BossMob(Position);
+}
+```
+
+2. Ajouter `["boss"] = spawn => new BossMobFactory(spawn)` dans `Catalog.Mobs`.
+3. Utiliser `"boss"` comme `mobType` dans `config/waves.json`.
 
 ### Ajouter une nouvelle carte
 Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la carte (`width`, `height`) et les coins du chemin (`corners`). `MapLoader` lit le fichier et `Map` relie les coins case par case. Le premier coin est le point d'apparition des ennemis, le dernier est le Nexus. Une carte incorrecte (coin hors de la carte, coins en diagonale, chemin absent) est refusée avec un message d'erreur.
