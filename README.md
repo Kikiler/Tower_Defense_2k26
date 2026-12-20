@@ -22,6 +22,7 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
     - l'**améliorer** (`World.Upgrade`) contre de l'or, jusqu'au niveau 3,
     - changer sa **cible** pendant la partie : l'ennemi le plus proche ou le plus faible,
     - la **vendre** (`World.Sell`) pour récupérer la moitié de l'or investi.
+- **Sort du joueur** : le bouton **Éclair**, en bas à droite, inflige 50 dégâts à tous les ennemis présents sur la carte. Il se recharge ensuite pendant 20 secondes.
 - **Menu** : le bouton **Menu** met la partie en pause et permet de la reprendre, de la recommencer ou de l'arrêter.
 - **Scores** : À la fin de chaque partie (victoire, défaite ou partie arrêtée), votre score est automatiquement sauvegardé dans `scores.json` et consultable depuis le menu principal.
 
