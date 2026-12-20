@@ -8,15 +8,15 @@ Le joueur doit défendre son **Nexus** (500 PV) contre des vagues successives d'
 
 | Tour | Prix | Dégâts | Comportement |
 |---|---|---|---|
-| `BaseTower` | 30 or | 25 | touche un seul ennemi |
-| `AoeTower` | 100 or | 20 | touche aussi les ennemis à une case de l'impact |
-| `SlowingTower` | 75 or | 15 | divise par deux la vitesse de l'ennemi pendant une seconde |
+| `BaseTower` | 50 or | 25 | touche un seul ennemi |
+| `AoeTower` | 150 or | 20 | touche aussi les ennemis à une case de l'impact |
+| `SlowingTower` | 100 or | 15 | divise par deux la vitesse de l'ennemi pendant une seconde |
 
 | Ennemi | PV | Vitesse (cases par seconde) | Or gagné | Dégâts au Nexus |
 |---|---|---|---|---|
-| `BaseMob` | 200 | 1 | 25 | 25 |
-| `FastMob` | 70 | 1,5 | 25 | 5 |
-| `ToughMob` | 800 | 0,75 | 300 | 50 |
+| `BaseMob` | 200 | 1 | 20 | 25 |
+| `FastMob` | 70 | 1,5 | 20 | 5 |
+| `ToughMob` | 800 | 0,75 | 50 | 50 |
 
 La partie est gagnée quand toutes les vagues sont éliminées, et perdue quand le Nexus est détruit. Le score correspond aux dégâts infligés aux ennemis.
 
