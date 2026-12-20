@@ -150,6 +150,7 @@
                     VerticalAlignment="Top">
         <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="20" />
         <TextBlock Text="{Binding WaveNumber, StringFormat='Vague : {0}'}" FontSize="20" />
+        <TextBlock Text="{Binding NexusHp, StringFormat='Base : {0} PV'}" FontSize="20" />
     </StackPanel>
 
     <!-- panel of the tower the player clicked on -->

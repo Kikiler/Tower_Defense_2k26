@@ -68,6 +68,9 @@ public class World(int startGold, Map map)
     /// <summary>damage dealt to the mobs since the beginning of the game</summary>
     public int Score { get; private set; }
 
+    /// <summary>health left to the nexus</summary>
+    public int NexusHp => Math.Max(0, _nexus.HpBar);
+
     /// <summary>defeat : the nexus is destroyed</summary>
     public bool IsLost => !_nexus.IsAlive();
 

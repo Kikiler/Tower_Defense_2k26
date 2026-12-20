@@ -61,6 +61,7 @@ public partial class GameViewModel : ViewModelBase
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
         WaveNumber = _world.CurrentWave;
+        NexusHp = _world.NexusHp;
         _timer.Start();
         _world.StartWaves(WaveLoader.Load(WaveLoader.DefaultPath));
     }
@@ -70,6 +71,8 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] public partial int Gold { get; set; } = 100;
 
     [ObservableProperty] public partial int WaveNumber { get; set; }
+
+    [ObservableProperty] public partial int NexusHp { get; set; }
 
     [ObservableProperty] public partial bool IsShopOpen { get; set; }
 
@@ -99,6 +102,7 @@ public partial class GameViewModel : ViewModelBase
         UpdateWorld(16);
         Gold = _world.Budget;
         WaveNumber = _world.CurrentWave;
+        NexusHp = _world.NexusHp;
         RefreshTowers();
         RefreshMobs();
         RefreshProjectiles();
