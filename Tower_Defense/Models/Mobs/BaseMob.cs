@@ -15,7 +15,7 @@ public class BaseMob(Position position) : Mob(position)
         protected set => field = 0 <= value ? value : 0;
 
 
-    } = 100;
+    } = 200;
 
     protected Tower?  Target;
 

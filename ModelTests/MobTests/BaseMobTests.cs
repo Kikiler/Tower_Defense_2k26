@@ -23,7 +23,7 @@ internal class BaseMobTest
         int dmg = 75;
         mob1.TakeDamage(dmg);
         Assert.That(mob1.HpBar, Is.EqualTo(hp - dmg));
-        mob1.TakeDamage(dmg);
+        mob1.TakeDamage(hp);   // more than what is left : the health stops at 0
         Assert.That(mob1.HpBar,Is.EqualTo( 0));
     }
 }

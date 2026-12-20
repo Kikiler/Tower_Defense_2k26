@@ -19,7 +19,7 @@ internal class MobHealthTest
         Assert.That(!mob.IsAlive());
     }
 
-    [TestCase(0, 100)]
+    [TestCase(0, 200)]
     [TestCase(1, 35)]
     [TestCase(2, 400)]
     public void maximumHealthIsTheHealthAtTheBeginning(int type, int expected)
