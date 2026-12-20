@@ -287,28 +287,36 @@ sequenceDiagram
 
 ---
 
-## 5. Diagramme d'activité (Boucle de mise à jour `World.Update`)
+## 5. Diagramme d'activité (un tick de la boucle de jeu)
+
+Le `DispatcherTimer` de `GameViewModel` appelle `World.Update` toutes les 16 ms. Le modèle met à jour son état, puis l'interface l'affiche et vérifie si la partie est finie.
 
 ```mermaid
 flowchart TD
-    A([Début World.Update elapsedMs]) --> B{Vague en cours ?}
-    B -- Oui --> C[Décrémenter _spawnCountdownMs]
-    C --> D{Countdown <= 0 ?}
-    D -- Oui --> E[Instancier Mob via MobFactory et AddMob]
-    D -- Non --> F[Mettre à jour positions des Mobs]
-    E --> F
-    B -- Non --> F
-    F --> H[Pour chaque Tower : décrémenter reload]
-    H --> I{Tour prête et cible trouvée via TargetStategy ?}
-    I -- Oui --> J[Créer Projectile et réinitialiser reload]
-    I -- Non --> K[Déplacer les Projectiles]
-    J --> K
-    K --> L{Projectile touche sa cible ?}
-    L -- Oui --> M[Appliquer dégâts / effet AOE ou Slow]
-    L -- Non --> G[Vérifier collision Mobs / Nexus]
-    M --> G
-    G --> N[Vérifier IsWon / IsLost]
-    N --> O([Fin Update])
+    A([Tick du timer : début de World.Update]) --> B[Recharger le sort du joueur]
+    B --> C{Un ennemi doit apparaître ?}
+    C -- Oui --> D[Créer l'ennemi avec sa MobFactory]
+    D --> C
+    C -- Non --> E[Avancer les ennemis selon leur vitesse et leurs effets]
+    E --> F[Mettre à jour les effets des ennemis]
+    F --> G{Une tour est prête et a une cible à portée ?}
+    G -- Oui --> H[Créer un projectile et relancer le délai de tir]
+    H --> G
+    G -- Non --> I[Déplacer les projectiles]
+    I --> J{Un projectile touche un ennemi ?}
+    J -- Oui --> K[Appliquer ses dégâts et son effet]
+    K --> J
+    J -- Non --> L[Ajouter les dégâts infligés au score]
+    L --> M{Un ennemi est arrivé sur la base ?}
+    M -- Oui --> N[La base perd des PV et l'ennemi disparaît]
+    N --> M
+    M -- Non --> O[Retirer les ennemis morts et gagner leur or]
+    O --> P([Fin de World.Update])
+    P --> Q[GameViewModel met à jour l'affichage]
+    Q --> R{World.IsWon ou World.IsLost ?}
+    R -- Non --> S([Attendre le tick suivant])
+    R -- Oui --> T[Arrêter le timer et enregistrer le score]
+    T --> U([Afficher la page de fin])
 ```
 
 ---
