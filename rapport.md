@@ -30,23 +30,78 @@ Le projet enregistre aussi les meilleurs scores, avec l'historique des parties :
 
 ## 3. Diagramme de classes
 
+Le diagramme est séparé en trois parties pour rester lisible : le jeu dans son ensemble, les entités, puis les design patterns.
+
+### 3.1 Vue d'ensemble
+
+```mermaid
+classDiagram
+    class World {
+        +int Budget
+        +int Score
+        +int NexusHp
+        +bool IsWon
+        +bool IsLost
+        +Build(TowerFactory factory, int x, int y) bool
+        +Upgrade(Tower tower) bool
+        +Sell(Tower tower) void
+        +CastSpell() bool
+        +StartWaves(WaveConfig waves) void
+        +Update(int elapsedMs) void
+    }
+    class IScoreStore {
+        <<interface>>
+        +Load() IReadOnlyList~ScoreEntry~
+        +Add(ScoreEntry entry) void
+    }
+
+    World o-- Entity : ennemis et projectiles
+    World o-- Structure : tours
+    World *-- Nexus
+    World --> Spell
+    IScoreStore <|.. JsonScoreStore
+    MainViewModel --> IScoreStore
+```
+
+### 3.2 Entités et effets
+
 ```mermaid
 classDiagram
     class Entity {
         <<abstract>>
         +Position Position
+        +IsAlive() bool
     }
     class Structure {
         +Position Position
     }
     class Mob {
         <<abstract>>
-    }
-    class Tower {
-        <<abstract>>
+        +string Color
+        +int HpBar
+        +TakeDamage(int damage) void
+        +GoldValue() int
+        +Attack() int
     }
     class Projectile {
         <<abstract>>
+        +Vector Direction
+        +double SplashRadius
+        +Hit(Mob target) void
+    }
+    class Tower {
+        <<abstract>>
+        +string Color
+        +int Level
+        +int Range
+        +int FireDelayMs
+        +TargetStategy Strategy
+        +Upgrade() void
+        +Shoot() Projectile
+    }
+    class Nexus {
+        +int HpBar
+        +IsReachedBy(Position pos) bool
     }
 
     Entity <|-- Mob
@@ -54,14 +109,23 @@ classDiagram
     Entity <|-- Nexus
     Structure <|-- Tower
 
-    Tower <|-- BaseTower
-    BaseTower <|-- AoeTower
-    BaseTower <|-- SlowingTower
-
     Mob <|-- BaseMob
     BaseMob <|-- FastMob
     BaseMob <|-- ToughMob
 
+    Projectile <|-- BaseProjectile
+    BaseProjectile <|-- AoeProjectile
+    BaseProjectile <|-- SlowingProjectile
+
+    Tower <|-- BaseTower
+    BaseTower <|-- AoeTower
+    BaseTower <|-- SlowingTower
+```
+
+### 3.3 Design patterns
+
+```mermaid
+classDiagram
     class TowerFactory {
         <<abstract>>
         +string Name
@@ -101,31 +165,9 @@ classDiagram
     }
     Spell <|-- LightningSpell
 
-    class IScoreStore {
-        <<interface>>
-        +Load() IReadOnlyList~ScoreEntry~
-        +Add(ScoreEntry entry) void
-    }
-    IScoreStore <|.. JsonScoreStore
-
-    class World {
-        +int Budget
-        +int Score
-        +bool IsWon
-        +bool IsLost
-        +Build(TowerFactory factory, int x, int y) bool
-        +Upgrade(Tower tower) bool
-        +Sell(Tower tower) void
-        +CastSpell() bool
-        +Update(int elapsedMs) void
-    }
-
-    World --> TowerFactory : uses
-    World --> MobFactory : uses
-    World --> Tower : updates
-    World --> Spell : uses
-    Tower --> TargetStategy : uses
-    MainViewModel --> IScoreStore : depends on
+    TowerFactory ..> Tower : crée
+    MobFactory ..> Mob : crée
+    Tower --> TargetStategy : utilise
 ```
 
 ---
