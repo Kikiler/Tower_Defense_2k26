@@ -441,7 +441,7 @@ public class World(int startGold, Map map)
             if (ent is not Mob mob) continue;
             if (!mob.IsAlive()) continue; // already dead : RemoveDeadEntities gives its gold
 
-            if (_nexus.IsAround(mob.Position))
+            if (_nexus.IsReachedBy(mob.Position))
             {
                 _nexus.TakeDamage(mob.Attack());
                 mob.TakeDamage(short.MaxValue);
