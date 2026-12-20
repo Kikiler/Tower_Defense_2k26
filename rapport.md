@@ -14,9 +14,9 @@ Le joueur doit défendre son **Nexus** (500 PV) contre des vagues successives d'
 
 | Ennemi | PV | Vitesse (cases par seconde) | Or gagné | Dégâts au Nexus |
 |---|---|---|---|---|
-| `BaseMob` | 100 | 1 | 25 | 25 |
-| `FastMob` | 35 | 1,5 | 25 | 5 |
-| `ToughMob` | 400 | 0,75 | 300 | 50 |
+| `BaseMob` | 200 | 1 | 25 | 25 |
+| `FastMob` | 70 | 1,5 | 25 | 5 |
+| `ToughMob` | 800 | 0,75 | 300 | 50 |
 
 La partie est gagnée quand toutes les vagues sont éliminées, et perdue quand le Nexus est détruit. Le score correspond aux dégâts infligés aux ennemis.
 
