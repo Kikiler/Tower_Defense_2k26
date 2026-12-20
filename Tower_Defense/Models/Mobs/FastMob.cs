@@ -8,7 +8,12 @@ public class FastMob(Position pos) : BaseMob(pos)
 
     public double SpeedingFactor { get; } = 1.2;
 
-    public override int HpBar { get; protected set; } = 35;
+    public override int HpBar
+    {
+        get;
+        protected set => field = 0 <= value ? value : 0;
+    } = 35;
+
     public override int Attack() => 5;
 
 }
