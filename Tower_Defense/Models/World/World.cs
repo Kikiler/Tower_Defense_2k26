@@ -156,9 +156,30 @@ public class World(int startGold, Map map)
     private bool Touches(Projectile projectile, Mob mob)
     {
         var (px, py) = _projectilePos[projectile];
+        return DistanceTo(mob, px, py) < HitRadius;
+    }
+
+    /// <summary>
+    ///     distance between a mob and the point (x, y), in tiles
+    /// </summary>
+    private double DistanceTo(Mob mob, double x, double y)
+    {
         var (mx, my) = MobPosition(mob);
-        var distance = Math.Sqrt((px - mx) * (px - mx) + (py - my) * (py - my));
-        return distance < HitRadius;
+        return Math.Sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
+    }
+
+    /// <summary>
+    ///     the mobs hurt by an impact : the one that was touched,
+    ///     and the ones around it if the projectile has area damage
+    /// </summary>
+    private List<Mob> MobsHurt(Projectile projectile, Mob touched)
+    {
+        if (projectile.SplashRadius <= 0) return [touched];
+
+        var (x, y) = MobPosition(touched);
+        return _ents.OfType<Mob>()
+            .Where(mob => mob.IsAlive() && DistanceTo(mob, x, y) <= projectile.SplashRadius)
+            .ToList();
     }
 
     /// <summary>
@@ -337,13 +358,15 @@ public class World(int startGold, Map map)
             {
                 if (!mob.IsAlive()) continue; // don't waste a shot on a dead mob
                 if (!Touches(projectile, mob)) continue;
-                projectile.Hit(mob);
-                if (projectile is SlowingProjectile sp)
+
+                foreach (var hurt in MobsHurt(projectile, mob))
                 {
-                    _affected[mob] = [sp.SlowingTimerInSec, sp.slowFactor];
+                    projectile.Hit(hurt);
+                    if (projectile is SlowingProjectile sp)
+                        _affected[hurt] = [sp.SlowingTimerInSec, sp.slowFactor];
                 }
 
-                break; // one projectile = one hit
+                break; // one projectile = one impact
             }
         }
     }

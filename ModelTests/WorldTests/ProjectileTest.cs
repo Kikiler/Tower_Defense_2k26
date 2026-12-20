@@ -47,4 +47,25 @@ internal class ProjectileTest
 
         Assert.That(world.Entities, Is.Empty);
     }
+
+    [Test]
+    public void areaDamageHitsTheMobsAround()
+    {
+        var world = NewWorld();
+        var far = new BaseMob(new Position(8, 7));
+        world.AddMob(far);
+        Run(world, 3000);   // "far" is now 3 tiles away from the spawn
+
+        var first = new BaseMob(new Position(8, 7));
+        var second = new BaseMob(new Position(8, 7));
+        world.AddMob(first);
+        world.AddMob(second);
+        var hp = first.HpBar;
+        world.Build(new AoeTowerFactory(), 7, 7);
+        Run(world, 500);    // time for one shot
+
+        Assert.That(first.HpBar, Is.LessThan(hp));
+        Assert.That(second.HpBar, Is.EqualTo(first.HpBar));
+        Assert.That(far.HpBar, Is.EqualTo(hp));
+    }
 }
