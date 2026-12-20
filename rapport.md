@@ -146,16 +146,16 @@ flowchart TD
     D -- Non --> F[Mettre à jour positions des Mobs]
     E --> F
     B -- Non --> F
-    F --> G[Vérifier collision Mobs / Nexus]
-    G --> H[Pour chaque Tower : décrémenter reload]
+    F --> H[Pour chaque Tower : décrémenter reload]
     H --> I{Tour prête et cible trouvée via TargetStategy ?}
     I -- Oui --> J[Créer Projectile et réinitialiser reload]
     I -- Non --> K[Déplacer les Projectiles]
     J --> K
     K --> L{Projectile touche sa cible ?}
     L -- Oui --> M[Appliquer dégâts / effet AOE ou Slow]
-    L -- Non --> N[Vérifier IsWon / IsLost]
-    M --> N
+    L -- Non --> G[Vérifier collision Mobs / Nexus]
+    M --> G
+    G --> N[Vérifier IsWon / IsLost]
     N --> O([Fin Update])
 ```
 
@@ -169,7 +169,7 @@ flowchart TD
 
 ### 6.2. Strategy (`TargetStategy`, `CloserFirst`, `WeakerFirst`)
 - **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
-- **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution.
+- **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution. Chaque tour possède sa propre stratégie (`Tower.Strategy`), que le joueur change pendant la partie depuis le panneau de la tour.
 
 ---
 
