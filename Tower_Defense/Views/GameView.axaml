@@ -152,6 +152,13 @@
         <TextBlock Text="{Binding WaveNumber, StringFormat='Vague : {0}'}" FontSize="20" />
     </StackPanel>
 
+    <!-- panel of the tower the player clicked on -->
+    <ContentControl Grid.Column="0"
+                    Content="{Binding TowerPanel}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Margin="10" />
+
     <!-- menu, drawn over everything : it also blocks the clicks on the map -->
     <Border Grid.ColumnSpan="3"
             IsVisible="{Binding IsMenuOpen}"

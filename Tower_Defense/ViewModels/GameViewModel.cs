@@ -75,6 +75,9 @@ public partial class GameViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool IsMenuOpen { get; set; }
 
+    // panel of the tower the player clicked on, null when it is closed
+    [ObservableProperty] public partial TowerPanelViewModel? TowerPanel { get; set; }
+
 
     /// <summary>
     ///     code pour le shop
@@ -99,6 +102,7 @@ public partial class GameViewModel : ViewModelBase
         RefreshTowers();
         RefreshMobs();
         RefreshProjectiles();
+        TowerPanel?.RefreshUpgrade();
 
         if (_world.IsWon) EndGame(GameResult.Won);
         else if (_world.IsLost) EndGame(GameResult.Lost);
@@ -151,6 +155,11 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void PlaceTower(TileViewModel tile)
     {
+        // a click on a tower opens its panel, a click elsewhere closes it
+        var tower = _world.TowerAt(new Position(tile.X, tile.Y));
+        TowerPanel = tower is null ? null : new TowerPanelViewModel(tower, _world, () => TowerPanel = null);
+        if (tower is not null) return;
+
         if (_selectedTower is not TowerFactory factory) return; // nothing to build selected
 
         if (!_world.Build(factory, tile.X, tile.Y)) return; // refused by the world
