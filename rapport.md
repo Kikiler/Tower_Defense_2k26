@@ -55,6 +55,30 @@ classDiagram
         +Add(ScoreEntry entry) void
     }
 
+    class Map {
+        +int Width
+        +int Height
+        +IReadOnlyList~Position~ Path
+        +Position Spawn
+        +Position NexusPosition
+        +IsPath(int x, int y) bool
+    }
+    class WaveConfig {
+        +int DelayBetweenWavesMs
+        +List~Wave~ Waves
+    }
+    class Catalog {
+        <<static>>
+        +Towers
+        +Mobs
+        +Strategies
+    }
+
+    World o-- Map
+    World --> WaveConfig
+    World ..> Catalog : types d'ennemis
+    MapLoader ..> Map : lit map.json
+    WaveLoader ..> WaveConfig : lit waves.json
     World o-- Entity : ennemis et projectiles
     World o-- Structure : tours
     World *-- Nexus
