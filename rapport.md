@@ -406,6 +406,27 @@ public class BossMobFactory(Position pos) : MobFactory(pos)
 2. Ajouter `["boss"] = spawn => new BossMobFactory(spawn)` dans `Catalog.Mobs`.
 3. Utiliser `"boss"` comme `mobType` dans `config/waves.json`.
 
+### Ajouter un nouvel effet (ex. `PoisonEffect`)
+1. Créer l'effet dans `Models/Effects/`. Ici, l'ennemi perd 10 PV par seconde pendant 3 secondes :
+
+```csharp
+public class PoisonEffect() : Effect(3000)
+{
+    private int _elapsedMs;
+
+    protected override void Act(Mob mob, int elapsedMs)
+    {
+        _elapsedMs += elapsedMs;
+        if (_elapsedMs < 1000) return;
+
+        _elapsedMs -= 1000;
+        mob.TakeDamage(10); // every second
+    }
+}
+```
+
+2. Le donner à l'ennemi touché, dans la méthode `Hit` d'un nouveau projectile, comme le fait `SlowingProjectile` : `target.AddEffect(new PoisonEffect())`. `World` ne change pas, et les dégâts de l'effet comptent dans le score.
+
 ### Ajouter une nouvelle carte
 Il suffit de modifier `config/map.json`, sans toucher au code : la taille de la carte (`width`, `height`) et les coins du chemin (`corners`). `MapLoader` lit le fichier et `Map` relie les coins case par case. Le premier coin est le point d'apparition des ennemis, le dernier est le Nexus. Une carte incorrecte (coin hors de la carte, coins en diagonale, chemin absent) est refusée avec un message d'erreur.
 
