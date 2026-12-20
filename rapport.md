@@ -370,7 +370,12 @@ Une nouvelle tour, un nouvel ennemi ou une nouvelle stratégie demande donc de n
 `MainViewModel` ne dépend pas de l'implémentation concrète `JsonScoreStore`, mais de l'interface `IScoreStore` injectée via son constructeur `MainViewModel(IScoreStore scores)`. Cela permet de remplacer facilement le mécanisme de stockage (base de données, mémoire pour les tests unitaires dans `MenuScoresTest`) sans toucher au ViewModel.
 
 ### 7.3. Interface Segregation Principle (ISP)
-Les capacités des entités sont découpées en petites interfaces spécialisées dans `Models/Entities/` (`IDamageable`, `IMovable`, `IBuyable`, `IValuable`) plutôt qu'une interface unique imposant des méthodes inutiles aux classes qui n'en ont pas besoin.
+Les capacités des entités sont découpées en petites interfaces spécialisées dans `Models/Entities/` (`IDamageable`, `IMovable`, `IBuyable`, `IValuable`) plutôt qu'une interface unique imposant des méthodes inutiles aux classes qui n'en ont pas besoin :
+- `Mob` se déplace, subit des dégâts et rapporte de l'or : il implémente `IMovable`, `IDamageable` et `IValuable` ;
+- `Nexus` subit des dégâts mais ne bouge pas : il implémente seulement `IDamageable` ;
+- `Projectile` se déplace mais ne peut pas être blessé : il implémente seulement `IMovable` ;
+- `Tower` a une valeur de revente : elle implémente seulement `IValuable` ;
+- la boutique affiche des `IBuyable` : elle a besoin du nom et du prix, pas de savoir comment la tour est construite.
 
 ---
 
