@@ -4,7 +4,7 @@
 
 Ce projet est un jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec le framework graphique **Avalonia UI (12.1.4)** et **CommunityToolkit.Mvvm (8.4.2)**, suivant l'architecture **MVVM (Model-View-ViewModel)**.
 
-Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin prédéfini sur une carte (`Map`). Pour cela, il dispose d'un budget initial en or lui permettant de construire et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin prédéfini sur une carte (`Map`). Pour cela, il dispose d'un budget initial en or lui permettant de construire, d'améliorer et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
 
 ---
 
@@ -12,7 +12,7 @@ Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (
 
 En plus du cœur du jeu (gestion des vagues via `config/waves.json`, tours, projectiles, stratégies de ciblage), le projet intègre un système complet de **persistance des scores et d'historique des parties** :
 
-- **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost`) représentent le résultat d'une partie terminée.
+- **Modèle de données** : `ScoreEntry` et `GameResult` (`Won` / `Lost` / `Stopped`) représentent le résultat d'une partie terminée.
 - **Abstraction et stockage** : L'interface `IScoreStore` définit le contrat de lecture (`Load()`) et d'écriture (`Add(ScoreEntry)`). L'implémentation `JsonScoreStore` sérialise les scores au format JSON dans `scores.json` (à la racine de la solution), avec gestion des cas limites (fichier absent ou JSON corrompu).
 - **Intégration MVVM** : `MainViewModel` reçoit un `IScoreStore` par injection de dépendances. À la fin d'une partie (`ShowGameOver`), le score est enregistré via `_scores.Add(entry)`, puis rechargé au retour sur le menu principal (`MenuViewModel`) pour afficher l'historique des parties.
 
@@ -27,7 +27,7 @@ classDiagram
         +Position Position
     }
     class Structure {
-        <<abstract>>
+        +Position Position
     }
     class Mob {
         <<abstract>>
@@ -39,20 +39,18 @@ classDiagram
         <<abstract>>
     }
 
-    Entity <|-- Structure
     Entity <|-- Mob
     Entity <|-- Projectile
+    Entity <|-- Nexus
     Structure <|-- Tower
-    Structure <|-- Nexus
-    Structure <|-- SpawnPoint
 
     Tower <|-- BaseTower
-    Tower <|-- AOETower
-    Tower <|-- SlowingTower
+    BaseTower <|-- AoeTower
+    BaseTower <|-- SlowingTower
 
     Mob <|-- BaseMob
-    Mob <|-- FastMob
-    Mob <|-- ToughMob
+    BaseMob <|-- FastMob
+    BaseMob <|-- ToughMob
 
     class TowerFactory {
         <<abstract>>
@@ -61,7 +59,7 @@ classDiagram
         +Create(Position pos) Tower
     }
     TowerFactory <|-- BaseTowerFactory
-    TowerFactory <|-- AOETowerFactory
+    TowerFactory <|-- AoeTowerFactory
     TowerFactory <|-- SlowingTowerFactory
 
     class MobFactory {
@@ -70,11 +68,13 @@ classDiagram
         +Spawn() Mob
     }
     MobFactory <|-- BaseMobFactory
+    MobFactory <|-- FastMobFactory
     MobFactory <|-- ToughMobFactory
 
     class TargetStategy {
         <<abstract>>
         #Position _from
+        +string Name
         +Targeting(List~Entity~ ents) List~Mob?~
     }
     TargetStategy <|-- CloserFirst
@@ -93,13 +93,15 @@ classDiagram
         +bool IsWon
         +bool IsLost
         +Build(TowerFactory factory, int x, int y) bool
+        +Upgrade(Tower tower) bool
         +Sell(Tower tower) void
         +Update(int elapsedMs) void
     }
 
     World --> TowerFactory : uses
     World --> MobFactory : uses
-    World --> TargetStategy : uses
+    World --> Tower : updates
+    Tower --> TargetStategy : uses
     MainViewModel --> IScoreStore : depends on
 ```
 
