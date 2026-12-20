@@ -4,7 +4,21 @@
 
 Ce projet est un jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec le framework graphique **Avalonia UI (12.1.4)** et **CommunityToolkit.Mvvm (8.4.2)**, suivant l'architecture **MVVM (Model-View-ViewModel)**.
 
-Le joueur doit défendre son **Nexus** contre des vagues successives d'ennemis (`Mob`) qui suivent un chemin sur une carte (`Map`), chargée depuis `config/map.json`. Pour cela, il dispose d'un budget initial en or lui permettant de construire, d'améliorer et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+Le joueur doit défendre son **Nexus** (500 PV) contre des vagues successives d'ennemis (`Mob`), définies dans `config/waves.json`. Les ennemis suivent un chemin sur une carte (`Map`), chargée depuis `config/map.json`. Pour cela, il dispose d'un budget initial en or lui permettant de construire, d'améliorer et de vendre différentes tours (`Tower`) aux comportements variés (dégâts simples, dégâts de zone *AOE*, ralentissement). La logique métier est entièrement isolée dans `Tower_Defense/Models/` et testée unitairement dans le projet `ModelTests/`.
+
+| Tour | Prix | Dégâts | Comportement |
+|---|---|---|---|
+| `BaseTower` | 30 or | 25 | touche un seul ennemi |
+| `AoeTower` | 100 or | 20 | touche aussi les ennemis à une case de l'impact |
+| `SlowingTower` | 75 or | 15 | divise par deux la vitesse de l'ennemi pendant une seconde |
+
+| Ennemi | PV | Vitesse (cases par seconde) | Or gagné | Dégâts au Nexus |
+|---|---|---|---|---|
+| `BaseMob` | 100 | 1 | 25 | 25 |
+| `FastMob` | 35 | 1,5 | 25 | 5 |
+| `ToughMob` | 400 | 0,75 | 300 | 50 |
+
+La partie est gagnée quand toutes les vagues sont éliminées, et perdue quand le Nexus est détruit. Le score correspond aux dégâts infligés aux ennemis.
 
 ---
 
