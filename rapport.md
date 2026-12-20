@@ -157,6 +157,25 @@ classDiagram
     Tower <|-- BaseTower
     BaseTower <|-- AoeTower
     BaseTower <|-- SlowingTower
+
+    class IDamageable {
+        <<interface>>
+        +TakeDamage(int damage) void
+    }
+    class IMovable {
+        <<interface>>
+        +Move(Position position) void
+    }
+    class IValuable {
+        <<interface>>
+        +GoldValue() int
+    }
+    IDamageable <|.. Mob
+    IDamageable <|.. Nexus
+    IMovable <|.. Mob
+    IMovable <|.. Projectile
+    IValuable <|.. Mob
+    IValuable <|.. Tower
 ```
 
 ### 3.3 Design patterns
@@ -172,6 +191,13 @@ classDiagram
     TowerFactory <|-- BaseTowerFactory
     TowerFactory <|-- AoeTowerFactory
     TowerFactory <|-- SlowingTowerFactory
+
+    class IBuyable {
+        <<interface>>
+        +string Name
+        +int Price
+    }
+    IBuyable <|.. TowerFactory
 
     class MobFactory {
         <<abstract>>
