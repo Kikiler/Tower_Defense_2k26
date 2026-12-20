@@ -331,9 +331,9 @@ flowchart TD
 - **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
 - **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution. Chaque tour possède sa propre stratégie (`Tower.Strategy`), que le joueur change pendant la partie depuis le panneau de la tour.
 
-### 6.3. Template Method (`Spell`, `LightningSpell`)
+### 6.3. Template Method (`Spell`, `Effect`)
 - **Problème résolu** : Tous les sorts se lancent et se rechargent de la même façon ; seul leur effet change. Sans ce pattern, chaque sort devrait réécrire la gestion du temps de recharge.
-- **Justification** : `Spell.Cast` fixe les étapes (vérifier que le sort est prêt, appliquer l'effet à chaque ennemi, lancer la recharge) et délègue l'effet à la méthode abstraite `Affect(Mob mob)`, que `LightningSpell` implémente.
+- **Justification** : `Spell.Cast` fixe les étapes (vérifier que le sort est prêt, appliquer l'effet à chaque ennemi, lancer la recharge) et délègue l'effet à la méthode abstraite `Affect(Mob mob)`, que `LightningSpell` implémente. `Effect` suit la même idée : `Effect.Update` applique l'effet puis diminue le temps restant, et chaque effet définit seulement ce qu'il change (`SpeedFactor` ou `Act`).
 
 ---
 
