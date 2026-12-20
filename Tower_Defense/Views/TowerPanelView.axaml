@@ -18,25 +18,25 @@
                     Command="{Binding UpgradeCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
             <Button Content="{Binding StrategyText}"
                     Command="{Binding ChangeStrategyCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
             <Button Content="{Binding SellText}"
                     Command="{Binding SellCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
             <Button Content="Fermer"
                     Command="{Binding CloseCommand}"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Background="#CCFDFCF9" />
+                    Classes="overlay" />
 
         </StackPanel>
     </Border>
