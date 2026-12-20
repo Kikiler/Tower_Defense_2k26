@@ -130,6 +130,7 @@ classDiagram
         <<abstract>>
         +string Color
         +int HpBar
+        +int MaxHp
         +TakeDamage(int damage) void
         +GoldValue() int
         +Attack() int
