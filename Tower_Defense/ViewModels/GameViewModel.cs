@@ -46,10 +46,7 @@ public partial class GameViewModel : ViewModelBase
         var map = _world.Map;
         for (var y = 0; y < map.Height; y++)
         for (var x = 0; x < map.Width; x++)
-            if (map.IsPath(x, y))
-                Tiles.Add(new TileViewModel(Brushes.SaddleBrown, x, y));
-            else
-                Tiles.Add(new TileViewModel(Brushes.Green, x, y));
+            Tiles.Add(new TileViewModel(TileColor(map, x, y), x, y));
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
@@ -93,6 +90,14 @@ public partial class GameViewModel : ViewModelBase
 
     public ObservableCollection<MobViewModel> Mobs { get; } = new();
     public List<TileViewModel> Tiles { get; } = new();
+
+    private static IBrush TileColor(Map map, int x, int y)
+    {
+        var pos = new Position(x, y);
+        if (pos == map.Spawn) return Brushes.Orange;               // where the mobs appear
+        if (pos == map.NexusPosition) return Brushes.MediumBlue;   // the base to defend
+        return map.IsPath(x, y) ? Brushes.SaddleBrown : Brushes.Green;
+    }
 
     private void OnTick(object? sender, EventArgs e)
     {
