@@ -21,7 +21,7 @@ Jeu de **Tower Defense** développé en **C# (.NET 10.0)** avec **Avalonia UI**.
     - **AOETower** : tour infligeant des dégâts de zone (*Area of Effect*).
     - **SlowingTower** : tour ralentissant les ennemis touchés.
   - Cliquez sur une tour déjà posée pour ouvrir son panneau. Vous pouvez y :
-    - l'**améliorer** (`World.Upgrade`) contre de l'or, jusqu'au niveau 3,
+    - l'**améliorer** (`World.Upgrade`) contre de l'or, jusqu'au niveau 3 : la pointe du triangle devient dorée au niveau 2, et sa base devient noire au niveau 3,
     - changer sa **cible** pendant la partie : l'ennemi le plus proche ou le plus faible,
     - la **vendre** (`World.Sell`) pour récupérer la moitié de l'or investi.
 - **Sort du joueur** : le bouton **Éclair**, en bas à droite, inflige 50 dégâts à tous les ennemis présents sur la carte. Il se recharge ensuite pendant 20 secondes.
