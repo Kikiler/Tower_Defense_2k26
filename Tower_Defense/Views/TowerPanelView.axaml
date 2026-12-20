@@ -20,6 +20,12 @@
                     HorizontalContentAlignment="Center"
                     Background="#CCFDFCF9" />
 
+            <Button Content="{Binding StrategyText}"
+                    Command="{Binding ChangeStrategyCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
             <Button Content="{Binding SellText}"
                     Command="{Binding SellCommand}"
                     HorizontalAlignment="Stretch"
