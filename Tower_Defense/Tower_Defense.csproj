@@ -23,6 +23,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="Config\waves.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="config\waves.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

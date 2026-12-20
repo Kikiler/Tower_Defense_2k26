@@ -9,8 +9,8 @@ namespace Tower_Defense.Models.World;
 /// </summary>
 public static class WaveLoader
 {
-    /// <summary>Config/waves.json, next to the program</summary>
-    public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, "Config", "waves.json");
+    /// <summary>config/waves.json, next to the program (linux makes a difference between Config and config)</summary>
+    public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, "config", "waves.json");
 
     // JSON keys are in camelCase ("mobType"), C# properties in PascalCase ("MobType")
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
