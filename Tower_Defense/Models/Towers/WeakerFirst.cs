@@ -7,6 +7,8 @@ namespace Tower_Defense.Models.Towers;
 
 public class WeakerFirst(Position pos) : TargetStategy(pos)
 {
+    public override string Name => "le plus faible";
+
     public override List<Mob?> Targeting(List<Entity> ents)
     {
         List<Mob?> res = new();
