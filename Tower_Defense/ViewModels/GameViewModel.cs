@@ -62,6 +62,7 @@ public partial class GameViewModel : ViewModelBase
         _timer.Tick += OnTick;
         WaveNumber = _world.CurrentWave;
         NexusHp = _world.NexusHp;
+        RefreshSpell();
         _timer.Start();
         _world.StartWaves(WaveLoader.Load(WaveLoader.DefaultPath));
     }
@@ -73,6 +74,9 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] public partial int WaveNumber { get; set; }
 
     [ObservableProperty] public partial int NexusHp { get; set; }
+
+    // name of the spell, with the seconds left when it is recharging
+    [ObservableProperty] public partial string SpellText { get; set; } = "";
 
     [ObservableProperty] public partial bool IsShopOpen { get; set; }
 
@@ -107,6 +111,7 @@ public partial class GameViewModel : ViewModelBase
         RefreshMobs();
         RefreshProjectiles();
         TowerPanel?.RefreshUpgrade();
+        RefreshSpell();
 
         if (_world.IsWon) EndGame(GameResult.Won);
         else if (_world.IsLost) EndGame(GameResult.Lost);
@@ -146,6 +151,23 @@ public partial class GameViewModel : ViewModelBase
     private void StopGame()
     {
         EndGame(GameResult.Stopped);
+    }
+
+
+    private bool CanCastSpell => _world.CanCastSpell;
+
+    [RelayCommand(CanExecute = nameof(CanCastSpell))]
+    private void CastSpell()
+    {
+        _world.CastSpell();
+        RefreshSpell();
+    }
+
+    private void RefreshSpell()
+    {
+        var spell = _world.Spell;
+        SpellText = spell.IsReady ? spell.Name : $"{spell.Name} ({Math.Ceiling(spell.RemainingMs / 1000.0)} s)";
+        CastSpellCommand.NotifyCanExecuteChanged();
     }
 
 
