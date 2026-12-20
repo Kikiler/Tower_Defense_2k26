@@ -149,7 +149,6 @@ public class World(int startGold, Map map)
     public void AddMob(Mob mob)
     {
         _ents.Add(mob);
-        if (mob is FastMob fm) _affected[mob] = [10, fm.SpeedingFactor];
         _progress[mob] = 0;
     }
 
