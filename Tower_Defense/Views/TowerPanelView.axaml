@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tower_Defense.ViewModels"
+             x:DataType="vm:TowerPanelViewModel"
+             x:Class="Tower_Defense.Views.TowerPanelView">
+
+    <Border Background="#CC000000" Padding="15">
+        <StackPanel Width="190" Spacing="8">
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Polygon Points="8,2 14,14 2,14"
+                         Fill="{Binding Color}"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Title}" FontSize="18" Foreground="White" />
+            </StackPanel>
+
+            <Button Content="{Binding UpgradeText}"
+                    Command="{Binding UpgradeCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+            <Button Content="{Binding SellText}"
+                    Command="{Binding SellCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+            <Button Content="Fermer"
+                    Command="{Binding CloseCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#CCFDFCF9" />
+
+        </StackPanel>
+    </Border>
+
+</UserControl>
