@@ -222,6 +222,14 @@ classDiagram
     MobFactory <|-- FastMobFactory
     MobFactory <|-- ToughMobFactory
 
+    class ProjectileFactory {
+        <<abstract>>
+        +Create(Position start, Position target, int damage) Projectile
+    }
+    ProjectileFactory <|-- BaseProjectileFactory
+    ProjectileFactory <|-- AoeProjectileFactory
+    ProjectileFactory <|-- SlowingProjectileFactory
+
     class TargetStategy {
         <<abstract>>
         #Position _from
@@ -244,6 +252,8 @@ classDiagram
 
     TowerFactory ..> Tower : crée
     MobFactory ..> Mob : crée
+    ProjectileFactory ..> Projectile : crée
+    BaseTower --> ProjectileFactory : utilise
     Tower --> TargetStategy : utilise
 ```
 
