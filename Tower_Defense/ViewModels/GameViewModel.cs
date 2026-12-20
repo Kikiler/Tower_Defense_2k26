@@ -27,15 +27,8 @@ public partial class GameViewModel : ViewModelBase
     // Appelée automatiquement toutes les 100 ms
     private readonly DispatcherTimer _timer;
 
-    //road to the nexus
-    private readonly World _world = new(100, new Map(16, 8, [
-        new Position(8, 7),
-        new Position(8, 5),
-        new Position(4, 5),
-        new Position(4, 3),
-        new Position(9, 3),
-        new Position(9, 0)
-    ]));
+    // the size of the map and the road to the nexus come from config/map.json
+    private readonly World _world = new(100, MapLoader.Load(MapLoader.DefaultPath));
 
     private IBuyable? _selectedTower;
 
