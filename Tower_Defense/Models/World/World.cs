@@ -287,6 +287,10 @@ public class World(int startGold, Map map)
             var projectile = tower.Shoot(); // null if no mob in range
             if (projectile is null) continue;
 
+            // the mob is often between two tiles : aim at its exact position
+            var (mx, my) = MobPosition(tower.Target!);
+            projectile.Direction = Vector.Towards(tower.Position.X, tower.Position.Y, mx, my);
+
             AddProjectile(projectile);
             _reload[tower] = FireDelayMs; // must wait before shooting again
         }

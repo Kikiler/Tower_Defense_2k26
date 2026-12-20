@@ -15,8 +15,12 @@ public class Vector(double x, double y)
 
     public static Vector Towards(Position startPosition, Position targetPosition)
     {
-        var toward = new Vector(targetPosition.X - startPosition.X,
-            targetPosition.Y - startPosition.Y);
+        return Towards(startPosition.X, startPosition.Y, targetPosition.X, targetPosition.Y);
+    }
+
+    public static Vector Towards(double startX, double startY, double targetX, double targetY)
+    {
+        var toward = new Vector(targetX - startX, targetY - startY);
 
         var norm = toward.Norm(); // computed once : it changes as soon as X changes
         if (norm == 0) return toward; // same position : no direction

@@ -32,7 +32,7 @@ public abstract class Tower(Position pos, int price) : Structure(pos), IValuable
     
     protected bool IsInRange(Entity otherEntity) => otherEntity.Position.Distance(Position) < Range;
 
-    protected Mob? Target;
+    public Mob? Target { get; protected set; }
 
     public virtual void TargetAmong(List<Entity> entities, TargetStategy? strategy)
     {
