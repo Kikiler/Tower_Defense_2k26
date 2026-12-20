@@ -90,6 +90,17 @@ classDiagram
     TargetStategy <|-- CloserFirst
     TargetStategy <|-- WeakerFirst
 
+    class Spell {
+        <<abstract>>
+        +string Name
+        +int CooldownMs
+        +bool IsReady
+        +Cast(IEnumerable~Mob~ mobs) bool
+        +Recharge(int elapsedMs) void
+        #Affect(Mob mob) void
+    }
+    Spell <|-- LightningSpell
+
     class IScoreStore {
         <<interface>>
         +Load() IReadOnlyList~ScoreEntry~
@@ -105,12 +116,14 @@ classDiagram
         +Build(TowerFactory factory, int x, int y) bool
         +Upgrade(Tower tower) bool
         +Sell(Tower tower) void
+        +CastSpell() bool
         +Update(int elapsedMs) void
     }
 
     World --> TowerFactory : uses
     World --> MobFactory : uses
     World --> Tower : updates
+    World --> Spell : uses
     Tower --> TargetStategy : uses
     MainViewModel --> IScoreStore : depends on
 ```
@@ -181,6 +194,10 @@ flowchart TD
 - **Problème résolu** : Une tour doit pouvoir changer de politique de ciblage (viser l'ennemi le plus proche ou le plus faible) sans dupliquer la logique de tir ni modifier les classes `Tower` ou `World`.
 - **Justification** : L'algorithme de sélection de cible est encapsulé dans la classe abstraite `TargetStategy` (`Targeting(List<Entity> ents)`). `CloserFirst` et `WeakerFirst` fournissent des implémentations interchangeables à l'exécution. Chaque tour possède sa propre stratégie (`Tower.Strategy`), que le joueur change pendant la partie depuis le panneau de la tour.
 
+### 6.3. Template Method (`Spell`, `LightningSpell`)
+- **Problème résolu** : Tous les sorts se lancent et se rechargent de la même façon ; seul leur effet change. Sans ce pattern, chaque sort devrait réécrire la gestion du temps de recharge.
+- **Justification** : `Spell.Cast` fixe les étapes (vérifier que le sort est prêt, appliquer l'effet à chaque ennemi, lancer la recharge) et délègue l'effet à la méthode abstraite `Affect(Mob mob)`, que `LightningSpell` implémente.
+
 ---
 
 ## 7. Principes SOLID appliqués
@@ -207,6 +224,10 @@ Les capacités des entités sont découpées en petites interfaces spécialisée
 1. Créer `BossMob` dans `Models/Mobs/` héritant de `Mob` (PV élevés, récompense en or importante).
 2. Créer `BossMobFactory` héritant de `MobFactory` avec `Spawn() => new BossMob(Position)`.
 3. Enregistrer `["boss"] = new BossMobFactory(map.Path[0])` dans `_mobFactories` de `World.cs` et référencer `"boss"` dans `config/waves.json`.
+
+### Ajouter un nouveau sort (ex. `PoisonSpell`)
+1. Créer une classe dans `Models/Spells/` héritant de `Spell`, avec son `Name`, son `CooldownMs` et son effet dans `Affect(Mob mob)`.
+2. La donner au monde à sa création : `new World(100, map) { Spell = new PoisonSpell() }`. Ni `World.CastSpell`, ni l'interface ne changent.
 
 ---
 
